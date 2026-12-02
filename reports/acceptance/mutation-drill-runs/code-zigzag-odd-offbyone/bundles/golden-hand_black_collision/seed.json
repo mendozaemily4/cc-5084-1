@@ -1,0 +1,62 @@
+{
+  "schema": "iic-acceptance-seed/1",
+  "seed_id": "golden-hand_black_collision",
+  "title": "[重建种子] 全黑 2×2·1bit · 像素哈希相等的引用决策（手工 golden）",
+  "description": "全黑小样在任意预测模式/模式位翻转后像素 SHA256 与内容 CRC 都相等；验收不得只靠像素哈希，必须在“继续预测”与“拒绝引用”之间按阶段/出处证据作出显式选择。",
+  "created_at": "2026-12-02T20:23:21Z",
+  "case_id": "hand_black_collision",
+  "image": {
+    "width": 2,
+    "height": 2,
+    "channels": 1,
+    "bits": 1,
+    "layout": 0,
+    "samples": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "expect": {
+    "outcome": "all-stages-match",
+    "stage_count": 4
+  },
+  "streams": [
+    {
+      "name": "legal.iic",
+      "build": {
+        "kind": "forge-explicit",
+        "params": {
+          "width": 2,
+          "height": 2,
+          "channels": 1,
+          "bits": 1,
+          "layout": 0,
+          "predictor": 3,
+          "entropy": 0,
+          "block_rows": 2
+        },
+        "blocks": [
+          {
+            "index": 0,
+            "y0": 0,
+            "row_count": 2,
+            "k": 0,
+            "seeds": [
+              0
+            ],
+            "us": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entropy_mode": 0
+          }
+        ],
+        "content_crc_from_image": true
+      }
+    }
+  ]
+}

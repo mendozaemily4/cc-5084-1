@@ -1,0 +1,31 @@
+{
+  "seed_id": "golden-hand_black_collision",
+  "target": "legal.iic",
+  "expect": {
+    "outcome": "all-stages-match",
+    "stage_count": 4
+  },
+  "stream_bytes": 105,
+  "decode": {
+    "outcome": "decoded",
+    "content_crc_ok": true,
+    "samples_match_original": true,
+    "blocks": 1
+  },
+  "recovery": {
+    "forward_blocks": [
+      0
+    ],
+    "reverse_blocks": [
+      0
+    ],
+    "rejected": {},
+    "reverse_bit_equal": true,
+    "block_row_hex": {
+      "0": "00000000"
+    }
+  },
+  "expect_matches": {
+    "decoded_and_matches": true
+  }
+}

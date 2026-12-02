@@ -1,0 +1,34 @@
+{
+  "seed_id": "black-mode-collision",
+  "target": "target.iic",
+  "expect": {
+    "outcome": "provenance-reject",
+    "decision": "REJECT_REFERENCE",
+    "reason": "PROVENANCE_MODE_MISMATCH",
+    "bit_offset": 200,
+    "pixel_hash_equal": true
+  },
+  "stream_bytes": 105,
+  "decode": {
+    "outcome": "decoded",
+    "content_crc_ok": true,
+    "samples_match_original": true,
+    "blocks": 1
+  },
+  "recovery": {
+    "forward_blocks": [
+      0
+    ],
+    "reverse_blocks": [
+      0
+    ],
+    "rejected": {},
+    "reverse_bit_equal": true,
+    "block_row_hex": {
+      "0": "00000000"
+    }
+  },
+  "expect_matches": {
+    "black_pixels_still_decode": true
+  }
+}

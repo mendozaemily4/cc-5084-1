@@ -1,0 +1,55 @@
+{
+  "seed_id": "wrap-bad-seed-propagation",
+  "target": "target.iic",
+  "expect": {
+    "outcome": "grid-diverge-then-content-crc",
+    "block1_row": [
+      1,
+      201,
+      2,
+      1
+    ],
+    "block2_row": [
+      255,
+      0,
+      64,
+      64
+    ]
+  },
+  "stream_bytes": 399,
+  "decode": {
+    "outcome": "rejected",
+    "error_type": "RefCrc",
+    "location": {
+      "stage": "content-crc",
+      "byte_offset": 375,
+      "bit_offset": 3000,
+      "block_index": null,
+      "coord": null,
+      "error_type": "RefCrc",
+      "message": "content CRC mismatch: TRL 5a3e918c vs reference recompute 8b17c1b8"
+    }
+  },
+  "recovery": {
+    "forward_blocks": [
+      0,
+      1,
+      2
+    ],
+    "reverse_blocks": [
+      0,
+      1,
+      2
+    ],
+    "rejected": {},
+    "reverse_bit_equal": true,
+    "block_row_hex": {
+      "0": "000a80ff",
+      "1": "01c90201",
+      "2": "ff004040"
+    }
+  },
+  "expect_matches": {
+    "content_crc_rejected_or_mismatch": true
+  }
+}

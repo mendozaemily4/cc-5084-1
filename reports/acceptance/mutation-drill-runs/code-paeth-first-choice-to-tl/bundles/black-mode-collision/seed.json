@@ -1,0 +1,85 @@
+{
+  "schema": "iic-acceptance-seed/1",
+  "seed_id": "black-mode-collision",
+  "title": "失败种子：全黑流预测模式 3→1 重封（哈希碰撞决策）",
+  "description": "两路解码得到完全相同的全黑像素与内容CRC；验收依据HDR模式位与案例清单的出处一致性作出 REJECT_REFERENCE（PROVENANCE_MODE_MISMATCH, bit 200）。",
+  "created_at": "2026-12-02T20:23:27Z",
+  "case_id": "hand_black_collision",
+  "image": {
+    "width": 2,
+    "height": 2,
+    "channels": 1,
+    "bits": 1,
+    "layout": 0,
+    "samples": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "expect": {
+    "outcome": "provenance-reject",
+    "decision": "REJECT_REFERENCE",
+    "reason": "PROVENANCE_MODE_MISMATCH",
+    "bit_offset": 200,
+    "pixel_hash_equal": true
+  },
+  "streams": [
+    {
+      "name": "legal.iic",
+      "build": {
+        "kind": "forge-explicit",
+        "params": {
+          "width": 2,
+          "height": 2,
+          "channels": 1,
+          "bits": 1,
+          "layout": 0,
+          "predictor": 3,
+          "entropy": 0,
+          "block_rows": 2
+        },
+        "blocks": [
+          {
+            "index": 0,
+            "y0": 0,
+            "row_count": 2,
+            "k": 0,
+            "seeds": [
+              0
+            ],
+            "us": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entropy_mode": 0
+          }
+        ],
+        "content_crc_from_image": true
+      }
+    },
+    {
+      "name": "target.iic",
+      "build": {
+        "kind": "mutation",
+        "base": "legal.iic",
+        "mutation": {
+          "mid": "reseal-predictor-to-1",
+          "kind": "hdr-field",
+          "description": "受控变异：HDR predictor 改为 1 并重算 chunk CRC",
+          "offset": null,
+          "xor": 255,
+          "value": 1,
+          "field": "predictor",
+          "block_index": null,
+          "reseal": true,
+          "expect": "cert-reject",
+          "expect_stage": "provenance"
+        }
+      }
+    }
+  ]
+}

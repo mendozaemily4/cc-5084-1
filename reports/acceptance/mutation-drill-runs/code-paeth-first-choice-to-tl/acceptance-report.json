@@ -1,0 +1,2551 @@
+{
+  "schema": "iic-acceptance-report/1",
+  "generated_at": "2026-12-02T20:23:29Z",
+  "acceptance_version": "1.0.0-acceptance",
+  "mode": "quick",
+  "environment": {
+    "python": "3.11.2",
+    "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.36"
+  },
+  "summary": {
+    "checks_total": 21,
+    "checks_passed": 19,
+    "checks_failed": 2,
+    "matrix": {
+      "total": 20,
+      "passed": 14,
+      "failed": 6,
+      "results_sample": [
+        {
+          "label": "M1-quick L0 P1 E0",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 0
+          },
+          "predictor": 1,
+          "entropy": 0,
+          "block_rows": 1,
+          "stream_bytes": 227,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        },
+        {
+          "label": "M1-quick L0 P1 E1",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 0
+          },
+          "predictor": 1,
+          "entropy": 1,
+          "block_rows": 1,
+          "stream_bytes": 224,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        },
+        {
+          "label": "M1-quick L0 P3 E0",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 0
+          },
+          "predictor": 3,
+          "entropy": 0,
+          "block_rows": 1,
+          "stream_bytes": 227,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        },
+        {
+          "label": "M1-quick L0 P3 E1",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 0
+          },
+          "predictor": 3,
+          "entropy": 1,
+          "block_rows": 1,
+          "stream_bytes": 224,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        },
+        {
+          "label": "M1-quick L1 P1 E0",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 1
+          },
+          "predictor": 1,
+          "entropy": 0,
+          "block_rows": 1,
+          "stream_bytes": 227,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        },
+        {
+          "label": "M1-quick L1 P1 E1",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 1
+          },
+          "predictor": 1,
+          "entropy": 1,
+          "block_rows": 1,
+          "stream_bytes": 224,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        },
+        {
+          "label": "M1-quick L1 P3 E0",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 1
+          },
+          "predictor": 3,
+          "entropy": 0,
+          "block_rows": 1,
+          "stream_bytes": 227,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        },
+        {
+          "label": "M1-quick L1 P3 E1",
+          "spec": {
+            "width": 4,
+            "height": 3,
+            "channels": 3,
+            "bits": 12,
+            "layout": 1
+          },
+          "predictor": 3,
+          "entropy": 1,
+          "block_rows": 1,
+          "stream_bytes": 224,
+          "main_roundtrip": true,
+          "ref_match": true,
+          "content_crc_ok": true,
+          "stage_count": 36,
+          "expected_stages": 36,
+          "passed": true
+        }
+      ]
+    },
+    "bounded_passed": true,
+    "verified_sample_ids": [
+      "big_boundary_b64",
+      "extreme_pairs_b8",
+      "hand_black_collision",
+      "hand_interleave_b16",
+      "hand_wrap_restart"
+    ],
+    "ok": false,
+    "elapsed_s": 2.45
+  },
+  "checks": [
+    {
+      "check_id": "golden/hand_wrap_restart",
+      "title": "手工 golden 逐阶段核对：行尾极值↔下行首像素回绕 · 合法逐行重启（手工 golden）",
+      "passed": true,
+      "evidence": {
+        "case_id": "hand_wrap_restart",
+        "stage_count_expected": 12,
+        "stage_count_observed": 12,
+        "stage_mismatches": 0,
+        "first_mismatches": [],
+        "ref_samples_match_original": true,
+        "ref_content_crc_ok": true,
+        "ref_failure": null,
+        "main_crossdecode": {
+          "decoded_samples": 12,
+          "crc_verified": true,
+          "matches_original": true
+        },
+        "stream_bytes": 399
+      }
+    },
+    {
+      "check_id": "golden/hand_black_collision",
+      "title": "手工 golden 逐阶段核对：全黑 2×2·1bit · 像素哈希相等的引用决策（手工 golden）",
+      "passed": true,
+      "evidence": {
+        "case_id": "hand_black_collision",
+        "stage_count_expected": 4,
+        "stage_count_observed": 4,
+        "stage_mismatches": 0,
+        "first_mismatches": [],
+        "ref_samples_match_original": true,
+        "ref_content_crc_ok": true,
+        "ref_failure": null,
+        "main_crossdecode": {
+          "decoded_samples": 4,
+          "crc_verified": true,
+          "matches_original": true
+        },
+        "stream_bytes": 105
+      }
+    },
+    {
+      "check_id": "golden/hand_interleave_b16",
+      "title": "手工 golden 逐阶段核对：三通道交错 3×2·16bit · 极值差分与固定位宽（手工 golden）",
+      "passed": true,
+      "evidence": {
+        "case_id": "hand_interleave_b16",
+        "stage_count_expected": 18,
+        "stage_count_observed": 18,
+        "stage_mismatches": 0,
+        "first_mismatches": [],
+        "ref_samples_match_original": true,
+        "ref_content_crc_ok": true,
+        "ref_failure": null,
+        "main_crossdecode": {
+          "decoded_samples": 18,
+          "crc_verified": true,
+          "matches_original": true
+        },
+        "stream_bytes": 148
+      }
+    },
+    {
+      "check_id": "catalog/extreme_pairs_b8",
+      "title": "目录样例三路径核对：2×2·8bit 最小/最大棋盘相邻",
+      "passed": true,
+      "evidence": {
+        "case_id": "extreme_pairs_b8",
+        "origin": "main-encode",
+        "samples": 4,
+        "stage_count": 4,
+        "ref_matches_original": true,
+        "ref_content_crc_ok": true,
+        "ref_failure": null,
+        "landmarks": [],
+        "landmarks_ok": true,
+        "main_crossdecode": {
+          "matches_original": true,
+          "crc_verified": true,
+          "block_count": 2
+        },
+        "pixel_fingerprint": {
+          "sha256_canonical_raw": "10db5223d19bd1d58c2b8eb3c723b0ba104cf17564f9434e53e1b9e642fb3b37",
+          "sha256_samples_joined": "08587ed0f012cee5fe34ef8b989a68d4d14d3a8be03a6dd1c8c402ec5908aaef",
+          "additive_sum": 510,
+          "raw_bytes": 4
+        },
+        "stream_bytes": 134,
+        "tags": [
+          "extreme-diff",
+          "bit-width-boundary"
+        ]
+      }
+    },
+    {
+      "check_id": "catalog/big_boundary_b16",
+      "title": "目录样例三路径核对：大样本 192×96×3·16bit 位宽边界与行回绕",
+      "passed": false,
+      "evidence": {
+        "case_id": "big_boundary_b16",
+        "origin": "main-encode",
+        "samples": 55296,
+        "stage_count": 0,
+        "ref_matches_original": false,
+        "ref_content_crc_ok": false,
+        "ref_failure": {
+          "stage": "range",
+          "byte_offset": 1264,
+          "bit_offset": 10119,
+          "block_index": 0,
+          "coord": [
+            4,
+            1,
+            2
+          ],
+          "error_type": "RefRange",
+          "message": "block 0 (4,1,c=2): reconstructed -17297 outside [0,65535] (P=23546, d=-40843, u=81685)"
+        },
+        "landmarks": [],
+        "landmarks_ok": true,
+        "main_crossdecode": {
+          "matches_original": true,
+          "crc_verified": true,
+          "block_count": 12
+        },
+        "pixel_fingerprint": {
+          "sha256_canonical_raw": "ad247369ce4138f904ed4819cd186eb28596b1d0d8ad0f57bf90b29361e46d34",
+          "sha256_samples_joined": "cf2bfb037975ffed569c88f0957ef657f475b5821ef53ab83d7969b4c55608cc",
+          "additive_sum": 1802401775,
+          "raw_bytes": 110592
+        },
+        "stream_bytes": 110365,
+        "tags": [
+          "large",
+          "bit-width-boundary",
+          "wraparound",
+          "strip-boundary"
+        ]
+      }
+    },
+    {
+      "check_id": "catalog/interleave_chan4_b12",
+      "title": "目录样例三路径核对：48×32×4·12bit 四通道交错",
+      "passed": false,
+      "evidence": {
+        "case_id": "interleave_chan4_b12",
+        "origin": "main-encode",
+        "samples": 6144,
+        "stage_count": 0,
+        "ref_matches_original": false,
+        "ref_content_crc_ok": false,
+        "ref_failure": {
+          "stage": "range",
+          "byte_offset": 527,
+          "bit_offset": 4223,
+          "block_index": 0,
+          "coord": [
+            31,
+            1,
+            1
+          ],
+          "error_type": "RefRange",
+          "message": "block 0 (31,1,c=1): reconstructed 4224 outside [0,4095] (P=4092, d=132, u=264)"
+        },
+        "landmarks": [],
+        "landmarks_ok": true,
+        "main_crossdecode": {
+          "matches_original": true,
+          "crc_verified": true,
+          "block_count": 8
+        },
+        "pixel_fingerprint": {
+          "sha256_canonical_raw": "52a18b88a57ca8317f02ed8dd79f69e12b5deb9568b0feea1e3321bd8901d031",
+          "sha256_samples_joined": "401a62d0383accf24999b16ea532ebc5822b1a10d556810c832796e026d41574",
+          "additive_sum": 11005532,
+          "raw_bytes": 12288
+        },
+        "stream_bytes": 8144,
+        "tags": [
+          "large",
+          "channel-interleave",
+          "bit-width-boundary"
+        ]
+      }
+    },
+    {
+      "check_id": "catalog/big_boundary_b64",
+      "title": "目录样例三路径核对：大样本 48×16·64bit 全位宽边界（仅验收/CLI）",
+      "passed": true,
+      "evidence": {
+        "case_id": "big_boundary_b64",
+        "origin": "main-encode",
+        "samples": 768,
+        "stage_count": 768,
+        "ref_matches_original": true,
+        "ref_content_crc_ok": true,
+        "ref_failure": null,
+        "landmarks": [],
+        "landmarks_ok": true,
+        "main_crossdecode": {
+          "matches_original": true,
+          "crc_verified": true,
+          "block_count": 4
+        },
+        "pixel_fingerprint": {
+          "sha256_canonical_raw": "9bce0e3cbe07c881941936025711a9bce80c51b7df56c0aad698f4356f6905d0",
+          "sha256_samples_joined": "c5c7e80086ff0283033af88452ec3bb3f7f0a3bd9289d5e2c95982ea34245c62",
+          "additive_sum": 3754671079881745646,
+          "raw_bytes": 6144
+        },
+        "stream_bytes": 6436,
+        "tags": [
+          "large",
+          "bit-width-boundary",
+          "b64"
+        ]
+      }
+    },
+    {
+      "check_id": "special/A-legal-restart",
+      "title": "行尾极值↔下行首回绕：合法逐行重启码流可被双解码器接受",
+      "passed": true,
+      "evidence": {
+        "strips": [
+          {
+            "order": 0,
+            "index": 0,
+            "y0": 0,
+            "row_count": 1,
+            "payload_len": 77,
+            "header_offset": 48,
+            "payload_offset": 56,
+            "crc_offset": 133
+          },
+          {
+            "order": 1,
+            "index": 1,
+            "y0": 1,
+            "row_count": 1,
+            "payload_len": 113,
+            "header_offset": 137,
+            "payload_offset": 145,
+            "crc_offset": 258
+          },
+          {
+            "order": 2,
+            "index": 2,
+            "y0": 2,
+            "row_count": 1,
+            "payload_len": 93,
+            "header_offset": 262,
+            "payload_offset": 270,
+            "crc_offset": 363
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "special/A-missing-restart-isolation",
+      "title": "缺失重启种子：只拒绝块 1，余块前/反向恢复位级相等，下一条带首列正确",
+      "passed": true,
+      "evidence": {
+        "rejected_location": {
+          "stage": "seed",
+          "byte_offset": 156,
+          "bit_offset": 1248,
+          "block_index": 1,
+          "coord": null,
+          "error_type": "RefBlockRejected",
+          "message": "block 1 missing history seeds: payload 11B ends before meta+seeds (12B); seed region expected at file byte 156"
+        },
+        "expected_seed_byte_offset": 156,
+        "surviving_forward": [
+          0,
+          2
+        ],
+        "surviving_reverse": [
+          0,
+          2
+        ],
+        "reverse_bit_equal": true,
+        "surviving_row_bytes_golden": true,
+        "next_strip_block2_first_column": 255,
+        "block2_row": [
+          255,
+          0,
+          64,
+          64
+        ],
+        "main_decoder": {
+          "outcome": "rejected",
+          "error_type": "TruncatedStreamError",
+          "message": "block #1 payload 11B shorter than meta+seeds 12B"
+        },
+        "strips": [
+          {
+            "order": 0,
+            "index": 0,
+            "y0": 0,
+            "payload_len": 77,
+            "payload_offset": 56
+          },
+          {
+            "order": 1,
+            "index": 1,
+            "y0": 1,
+            "payload_len": 11,
+            "payload_offset": 145
+          },
+          {
+            "order": 2,
+            "index": 2,
+            "y0": 2,
+            "payload_len": 93,
+            "payload_offset": 168
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "special/A-bad-seed-propagation-boundary",
+      "title": "重封坏种子：+1 误差在块内按左预测逐样本传播，下一条带首列与全行不受影响",
+      "passed": true,
+      "evidence": {
+        "injection": {
+          "mutation_id": "reseal-seed-b1-1",
+          "kind": "seed-byte",
+          "description": "受控变异：块 1 首种子改为 1 并重封 CRC",
+          "reseal": true,
+          "block_index": 1,
+          "byte_offset": 156,
+          "bit_offset": 1248,
+          "old_byte": 0,
+          "new_byte": 1,
+          "chunk_header_offset": 137,
+          "crc_resealed": true,
+          "mutated_len": 399
+        },
+        "row0_block0": [
+          0,
+          10,
+          128,
+          255
+        ],
+        "row1_corrupted": [
+          1,
+          201,
+          2,
+          1
+        ],
+        "row2_next_strip": [
+          255,
+          0,
+          64,
+          64
+        ],
+        "expected_row1": [
+          1,
+          201,
+          2,
+          1
+        ],
+        "content_crc_failure": {
+          "stage": "content-crc",
+          "byte_offset": 375,
+          "bit_offset": 3000,
+          "block_index": null,
+          "coord": null,
+          "error_type": "RefCrc",
+          "message": "content CRC mismatch: TRL 5a3e918c vs reference recompute 8b17c1b8"
+        },
+        "main_decoder": {
+          "outcome": "rejected",
+          "error_type": "ChecksumError",
+          "message": "content CRC mismatch: stream says 5a3e918c, recomputed 8b17c1b8; decoded samples are corrupt"
+        },
+        "boundary_first_column_next_strip": 255
+      }
+    },
+    {
+      "check_id": "special/B-black-collision-decision",
+      "title": "全黑小样像素哈希相等：按模式出处证据选择 继续预测 / 拒绝引用",
+      "passed": true,
+      "evidence": {
+        "pixel_fingerprint": {
+          "sha256_canonical_raw": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "sha256_samples_joined": "4040da0f376996872efefb97a0052ed3879b1ab4284522b95599e24bde16c311",
+          "additive_sum": 0,
+          "raw_bytes": 4
+        },
+        "canonical_raw_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "legal_predictor_byte": 3,
+        "mutated_predictor_byte": 1,
+        "manifest_predictor": 3,
+        "decision_legal_stream": "CONTINUE_PREDICTION",
+        "decision_mutated_stream": "REJECT_REFERENCE",
+        "mutation_injection": {
+          "mutation_id": "reseal-predictor-to-1",
+          "kind": "hdr-field",
+          "description": "受控变异：HDR predictor 改为 1 并重算 chunk CRC",
+          "reseal": true,
+          "field": "predictor",
+          "byte_offset": 25,
+          "bit_offset": 200,
+          "old_byte": 3,
+          "new_byte": 1,
+          "chunk_header_offset": 4,
+          "crc_resealed": true,
+          "mutated_len": 105
+        },
+        "rule": "manifest predictor byte must equal HDR predictor; mismatch with re-sealed container => PROVENANCE_MODE_MISMATCH at bit 200"
+      }
+    },
+    {
+      "check_id": "special/C-entropy-rule-switch",
+      "title": "受控变异：GR↔固定位宽映射规则切换并重封，独立参照必须识别不一致",
+      "passed": true,
+      "evidence": {
+        "injection": {
+          "mutation_id": "reseal-entropy-switch",
+          "kind": "hdr-field",
+          "description": "受控变异：熵路径 GR↔固定位宽切换并重算 CRC",
+          "reseal": true,
+          "field": "entropy",
+          "byte_offset": 26,
+          "bit_offset": 208,
+          "old_byte": 0,
+          "new_byte": 1,
+          "chunk_header_offset": 4,
+          "crc_resealed": true,
+          "mutated_len": 399
+        },
+        "evaluation": {
+          "ref": {
+            "outcome": "rejected",
+            "error_type": "RefBlockRejected",
+            "location": {
+              "stage": "padding",
+              "byte_offset": 133,
+              "bit_offset": 580,
+              "block_index": 0,
+              "coord": null,
+              "error_type": "RefBlockRejected",
+              "message": "block 0 entropy padding 484 bits outside [0,8)"
+            }
+          },
+          "main": {
+            "outcome": "rejected",
+            "error_type": "FormatError",
+            "message": "block #0 entropy region has 484 unused bits after 4 symbols (trailing/extra bytes or length mismatch)"
+          }
+        }
+      }
+    },
+    {
+      "check_id": "cuts/every-prefix/hand_wrap_restart",
+      "title": "任意前缀切断（0..399 每一字节）均被干净拒绝：hand_wrap_restart",
+      "passed": true,
+      "evidence": {
+        "stream_bytes": 399,
+        "cuts_tested": 400,
+        "cleanly_rejected": 399,
+        "complete_prefix_decoded": 1,
+        "anomalies": [],
+        "anomaly_count": 0
+      }
+    },
+    {
+      "check_id": "cuts/every-prefix/hand_black_collision",
+      "title": "任意前缀切断（0..105 每一字节）均被干净拒绝：hand_black_collision",
+      "passed": true,
+      "evidence": {
+        "stream_bytes": 105,
+        "cuts_tested": 106,
+        "cleanly_rejected": 105,
+        "complete_prefix_decoded": 1,
+        "anomalies": [],
+        "anomaly_count": 0
+      }
+    },
+    {
+      "check_id": "cuts/every-prefix/hand_interleave_b16",
+      "title": "任意前缀切断（0..148 每一字节）均被干净拒绝：hand_interleave_b16",
+      "passed": true,
+      "evidence": {
+        "stream_bytes": 148,
+        "cuts_tested": 149,
+        "cleanly_rejected": 148,
+        "complete_prefix_decoded": 1,
+        "anomalies": [],
+        "anomaly_count": 0
+      }
+    },
+    {
+      "check_id": "cuts/random/big_boundary_b16",
+      "title": "大样本确定性随机切断 12 处：全部干净拒绝并给出位置",
+      "passed": true,
+      "evidence": {
+        "stream_bytes": 110365,
+        "cuts": [
+          {
+            "cut": 1116,
+            "stage": "chunk-payload",
+            "byte_offset": 56,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 1535,
+            "stage": "chunk-payload",
+            "byte_offset": 56,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 17389,
+            "stage": "chunk-payload",
+            "byte_offset": 9232,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 21967,
+            "stage": "chunk-payload",
+            "byte_offset": 18413,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 30968,
+            "stage": "chunk-payload",
+            "byte_offset": 27589,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 31020,
+            "stage": "chunk-payload",
+            "byte_offset": 27589,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 39523,
+            "stage": "chunk-payload",
+            "byte_offset": 36765,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 40719,
+            "stage": "chunk-payload",
+            "byte_offset": 36765,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 66366,
+            "stage": "chunk-payload",
+            "byte_offset": 64294,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 71635,
+            "stage": "chunk-payload",
+            "byte_offset": 64294,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 79960,
+            "stage": "chunk-payload",
+            "byte_offset": 73470,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 95705,
+            "stage": "chunk-payload",
+            "byte_offset": 91822,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          }
+        ],
+        "cut_count": 12,
+        "anomaly_count": 0,
+        "anomalies": []
+      }
+    },
+    {
+      "check_id": "cuts/random/interleave_chan4_b12",
+      "title": "大样本确定性随机切断 12 处：全部干净拒绝并给出位置",
+      "passed": true,
+      "evidence": {
+        "stream_bytes": 8144,
+        "cuts": [
+          {
+            "cut": 296,
+            "stage": "chunk-payload",
+            "byte_offset": 56,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 549,
+            "stage": "chunk-payload",
+            "byte_offset": 56,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 614,
+            "stage": "chunk-payload",
+            "byte_offset": 56,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 1238,
+            "stage": "chunk-payload",
+            "byte_offset": 1064,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 1274,
+            "stage": "chunk-payload",
+            "byte_offset": 1064,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 2731,
+            "stage": "chunk-payload",
+            "byte_offset": 2072,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 3885,
+            "stage": "chunk-payload",
+            "byte_offset": 3080,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 4570,
+            "stage": "chunk-payload",
+            "byte_offset": 4088,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 4604,
+            "stage": "chunk-payload",
+            "byte_offset": 4088,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 5348,
+            "stage": "chunk-payload",
+            "byte_offset": 5096,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 5621,
+            "stage": "chunk-payload",
+            "byte_offset": 5096,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 6999,
+            "stage": "chunk-payload",
+            "byte_offset": 6104,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          }
+        ],
+        "cut_count": 12,
+        "anomaly_count": 0,
+        "anomalies": []
+      }
+    },
+    {
+      "check_id": "cuts/random/big_boundary_b64",
+      "title": "大样本确定性随机切断 12 处：全部干净拒绝并给出位置",
+      "passed": true,
+      "evidence": {
+        "stream_bytes": 6436,
+        "cuts": [
+          {
+            "cut": 1839,
+            "stage": "chunk-payload",
+            "byte_offset": 1644,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 2375,
+            "stage": "chunk-payload",
+            "byte_offset": 1644,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 2544,
+            "stage": "chunk-payload",
+            "byte_offset": 1644,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 2735,
+            "stage": "chunk-payload",
+            "byte_offset": 1644,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 3041,
+            "stage": "chunk-payload",
+            "byte_offset": 1644,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 3377,
+            "stage": "chunk-payload",
+            "byte_offset": 3233,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 3623,
+            "stage": "chunk-payload",
+            "byte_offset": 3233,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 4082,
+            "stage": "chunk-payload",
+            "byte_offset": 3233,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 4356,
+            "stage": "chunk-payload",
+            "byte_offset": 3233,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 5447,
+            "stage": "chunk-payload",
+            "byte_offset": 4822,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 5521,
+            "stage": "chunk-payload",
+            "byte_offset": 4822,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          },
+          {
+            "cut": 5540,
+            "stage": "chunk-payload",
+            "byte_offset": 4822,
+            "bit_offset": null,
+            "error_type": "RefTruncated"
+          }
+        ],
+        "cut_count": 12,
+        "anomaly_count": 0,
+        "anomalies": []
+      }
+    },
+    {
+      "check_id": "mutations/catalog/hand_wrap_restart",
+      "title": "受控变异目录 6 项（偏移定位+CRC/语义）：hand_wrap_restart",
+      "passed": true,
+      "evidence": {
+        "case_id": "hand_wrap_restart",
+        "mutation_count": 6,
+        "detected": 6,
+        "mutations": [
+          {
+            "injection": {
+              "mutation_id": "flip-magic",
+              "kind": "byte-flip",
+              "description": "翻转魔数首字节（无重封）",
+              "reseal": false,
+              "byte_offset": 0,
+              "bit_offset": 0,
+              "old_byte": 73,
+              "new_byte": 182,
+              "xor": 255,
+              "chunk_header_offset": null,
+              "mutated_len": 399
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefFormat",
+              "location": {
+                "stage": "magic",
+                "byte_offset": 0,
+                "bit_offset": null,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefFormat",
+                "message": "bad magic: b'\\xb6IC1'"
+              }
+            },
+            "observed_location": {
+              "stage": "magic",
+              "byte_offset": 0,
+              "bit_offset": null,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefFormat",
+              "message": "bad magic: b'\\xb6IC1'"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "FormatError",
+              "message": "bad magic: expected b'IIC1', got b'\\xb6IC1'"
+            },
+            "mutation_id": "flip-magic",
+            "description": "翻转魔数首字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "magic"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-hdr-predictor-raw",
+              "kind": "hdr-field",
+              "description": "翻转 HDR 预测模式位但不重封 CRC",
+              "reseal": false,
+              "field": "predictor",
+              "byte_offset": 25,
+              "bit_offset": 200,
+              "old_byte": 1,
+              "new_byte": 254,
+              "chunk_header_offset": 4,
+              "mutated_len": 399
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 4,
+                "bit_offset": 32,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored c7c103fa computed 6681ec52"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 4,
+              "bit_offset": 32,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored c7c103fa computed 6681ec52"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored c7c103fa, computed 6681ec52"
+            },
+            "mutation_id": "flip-hdr-predictor-raw",
+            "description": "翻转 HDR 预测模式位但不重封 CRC",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-hdr-length",
+              "kind": "byte-set",
+              "description": "伪造 HDR chunk 声明长度低字节（32→255，容器 walks 越界/错位）",
+              "reseal": false,
+              "byte_offset": 8,
+              "bit_offset": 64,
+              "old_byte": 32,
+              "new_byte": 255,
+              "chunk_header_offset": 4,
+              "mutated_len": 399
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 4,
+                "bit_offset": 32,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored 02000000 computed 0bdd2aea"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 4,
+              "bit_offset": 32,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored 02000000 computed 0bdd2aea"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored 02000000, computed 0bdd2aea"
+            },
+            "mutation_id": "flip-hdr-length",
+            "description": "伪造 HDR chunk 声明长度低字节（32→255，容器 walks 越界/错位）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-blk-index",
+              "kind": "byte-flip",
+              "description": "翻转首个 BLK 块索引字节（无重封）",
+              "reseal": false,
+              "byte_offset": 56,
+              "bit_offset": 448,
+              "old_byte": 0,
+              "new_byte": 255,
+              "xor": 255,
+              "chunk_header_offset": 48,
+              "mutated_len": 399
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 48,
+                "bit_offset": 384,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored 7effdd50 computed 4464874c"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 48,
+              "bit_offset": 384,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored 7effdd50 computed 4464874c"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored 7effdd50, computed 4464874c"
+            },
+            "mutation_id": "flip-blk-index",
+            "description": "翻转首个 BLK 块索引字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-entropy-byte",
+              "kind": "byte-flip",
+              "description": "翻转熵区中部字节（无重封）",
+              "reseal": false,
+              "byte_offset": 100,
+              "bit_offset": 800,
+              "old_byte": 32,
+              "new_byte": 223,
+              "xor": 255,
+              "chunk_header_offset": 48,
+              "mutated_len": 399
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 48,
+                "bit_offset": 384,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored 7effdd50 computed 8ac8ac58"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 48,
+              "bit_offset": 384,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored 7effdd50 computed 8ac8ac58"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored 7effdd50, computed 8ac8ac58"
+            },
+            "mutation_id": "flip-entropy-byte",
+            "description": "翻转熵区中部字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-trl-crc",
+              "kind": "byte-flip",
+              "description": "翻转 TRL CRC 首字节（无重封）",
+              "reseal": false,
+              "byte_offset": 395,
+              "bit_offset": 3160,
+              "old_byte": 3,
+              "new_byte": 252,
+              "xor": 255,
+              "chunk_header_offset": 367,
+              "mutated_len": 399
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 367,
+                "bit_offset": 2936,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'TRL ' at offset 367: stored c8645dfc computed c8645d03"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 367,
+              "bit_offset": 2936,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'TRL ' at offset 367: stored c8645dfc computed c8645d03"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'TRL ' at offset 367: stored c8645dfc, computed c8645d03"
+            },
+            "mutation_id": "flip-trl-crc",
+            "description": "翻转 TRL CRC 首字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "mutations/catalog/hand_black_collision",
+      "title": "受控变异目录 6 项（偏移定位+CRC/语义）：hand_black_collision",
+      "passed": true,
+      "evidence": {
+        "case_id": "hand_black_collision",
+        "mutation_count": 6,
+        "detected": 6,
+        "mutations": [
+          {
+            "injection": {
+              "mutation_id": "flip-magic",
+              "kind": "byte-flip",
+              "description": "翻转魔数首字节（无重封）",
+              "reseal": false,
+              "byte_offset": 0,
+              "bit_offset": 0,
+              "old_byte": 73,
+              "new_byte": 182,
+              "xor": 255,
+              "chunk_header_offset": null,
+              "mutated_len": 105
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefFormat",
+              "location": {
+                "stage": "magic",
+                "byte_offset": 0,
+                "bit_offset": null,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefFormat",
+                "message": "bad magic: b'\\xb6IC1'"
+              }
+            },
+            "observed_location": {
+              "stage": "magic",
+              "byte_offset": 0,
+              "bit_offset": null,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefFormat",
+              "message": "bad magic: b'\\xb6IC1'"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "FormatError",
+              "message": "bad magic: expected b'IIC1', got b'\\xb6IC1'"
+            },
+            "mutation_id": "flip-magic",
+            "description": "翻转魔数首字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "magic"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-hdr-predictor-raw",
+              "kind": "hdr-field",
+              "description": "翻转 HDR 预测模式位但不重封 CRC",
+              "reseal": false,
+              "field": "predictor",
+              "byte_offset": 25,
+              "bit_offset": 200,
+              "old_byte": 3,
+              "new_byte": 252,
+              "chunk_header_offset": 4,
+              "mutated_len": 105
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 4,
+                "bit_offset": 32,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored 48186ead computed e9588105"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 4,
+              "bit_offset": 32,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored 48186ead computed e9588105"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored 48186ead, computed e9588105"
+            },
+            "mutation_id": "flip-hdr-predictor-raw",
+            "description": "翻转 HDR 预测模式位但不重封 CRC",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-hdr-length",
+              "kind": "byte-set",
+              "description": "伪造 HDR chunk 声明长度低字节（32→255，容器 walks 越界/错位）",
+              "reseal": false,
+              "byte_offset": 8,
+              "bit_offset": 64,
+              "old_byte": 32,
+              "new_byte": 255,
+              "chunk_header_offset": 4,
+              "mutated_len": 105
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefTruncated",
+              "location": {
+                "stage": "chunk-payload",
+                "byte_offset": 12,
+                "bit_offset": null,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefTruncated",
+                "message": "chunk b'HDR ' at offset 4: need 271 bytes, stream has 105"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-payload",
+              "byte_offset": 12,
+              "bit_offset": null,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefTruncated",
+              "message": "chunk b'HDR ' at offset 4: need 271 bytes, stream has 105"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "TruncatedStreamError",
+              "message": "stream truncated while reading chunk b'HDR ' payload: wanted 255 bytes, got 93"
+            },
+            "mutation_id": "flip-hdr-length",
+            "description": "伪造 HDR chunk 声明长度低字节（32→255，容器 walks 越界/错位）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-blk-index",
+              "kind": "byte-flip",
+              "description": "翻转首个 BLK 块索引字节（无重封）",
+              "reseal": false,
+              "byte_offset": 56,
+              "bit_offset": 448,
+              "old_byte": 0,
+              "new_byte": 255,
+              "xor": 255,
+              "chunk_header_offset": 48,
+              "mutated_len": 105
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 48,
+                "bit_offset": 384,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d895d9a0 computed e57b5506"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 48,
+              "bit_offset": 384,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d895d9a0 computed e57b5506"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d895d9a0, computed e57b5506"
+            },
+            "mutation_id": "flip-blk-index",
+            "description": "翻转首个 BLK 块索引字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-entropy-byte",
+              "kind": "byte-flip",
+              "description": "翻转熵区中部字节（无重封）",
+              "reseal": false,
+              "byte_offset": 68,
+              "bit_offset": 544,
+              "old_byte": 240,
+              "new_byte": 15,
+              "xor": 255,
+              "chunk_header_offset": 48,
+              "mutated_len": 105
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 48,
+                "bit_offset": 384,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d895d9a0 computed f597362d"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 48,
+              "bit_offset": 384,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d895d9a0 computed f597362d"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d895d9a0, computed f597362d"
+            },
+            "mutation_id": "flip-entropy-byte",
+            "description": "翻转熵区中部字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-trl-crc",
+              "kind": "byte-flip",
+              "description": "翻转 TRL CRC 首字节（无重封）",
+              "reseal": false,
+              "byte_offset": 101,
+              "bit_offset": 808,
+              "old_byte": 224,
+              "new_byte": 31,
+              "xor": 255,
+              "chunk_header_offset": 73,
+              "mutated_len": 105
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 73,
+                "bit_offset": 584,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'TRL ' at offset 73: stored 3003431f computed 300343e0"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 73,
+              "bit_offset": 584,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'TRL ' at offset 73: stored 3003431f computed 300343e0"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'TRL ' at offset 73: stored 3003431f, computed 300343e0"
+            },
+            "mutation_id": "flip-trl-crc",
+            "description": "翻转 TRL CRC 首字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          }
+        ]
+      }
+    },
+    {
+      "check_id": "mutations/catalog/hand_interleave_b16",
+      "title": "受控变异目录 6 项（偏移定位+CRC/语义）：hand_interleave_b16",
+      "passed": true,
+      "evidence": {
+        "case_id": "hand_interleave_b16",
+        "mutation_count": 6,
+        "detected": 6,
+        "mutations": [
+          {
+            "injection": {
+              "mutation_id": "flip-magic",
+              "kind": "byte-flip",
+              "description": "翻转魔数首字节（无重封）",
+              "reseal": false,
+              "byte_offset": 0,
+              "bit_offset": 0,
+              "old_byte": 73,
+              "new_byte": 182,
+              "xor": 255,
+              "chunk_header_offset": null,
+              "mutated_len": 148
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefFormat",
+              "location": {
+                "stage": "magic",
+                "byte_offset": 0,
+                "bit_offset": null,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefFormat",
+                "message": "bad magic: b'\\xb6IC1'"
+              }
+            },
+            "observed_location": {
+              "stage": "magic",
+              "byte_offset": 0,
+              "bit_offset": null,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefFormat",
+              "message": "bad magic: b'\\xb6IC1'"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "FormatError",
+              "message": "bad magic: expected b'IIC1', got b'\\xb6IC1'"
+            },
+            "mutation_id": "flip-magic",
+            "description": "翻转魔数首字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "magic"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-hdr-predictor-raw",
+              "kind": "hdr-field",
+              "description": "翻转 HDR 预测模式位但不重封 CRC",
+              "reseal": false,
+              "field": "predictor",
+              "byte_offset": 25,
+              "bit_offset": 200,
+              "old_byte": 1,
+              "new_byte": 254,
+              "chunk_header_offset": 4,
+              "mutated_len": 148
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 4,
+                "bit_offset": 32,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored f0530df0 computed 5113e258"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 4,
+              "bit_offset": 32,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored f0530df0 computed 5113e258"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'HDR ' at offset 4: stored f0530df0, computed 5113e258"
+            },
+            "mutation_id": "flip-hdr-predictor-raw",
+            "description": "翻转 HDR 预测模式位但不重封 CRC",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-hdr-length",
+              "kind": "byte-set",
+              "description": "伪造 HDR chunk 声明长度低字节（32→255，容器 walks 越界/错位）",
+              "reseal": false,
+              "byte_offset": 8,
+              "bit_offset": 64,
+              "old_byte": 32,
+              "new_byte": 255,
+              "chunk_header_offset": 4,
+              "mutated_len": 148
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefTruncated",
+              "location": {
+                "stage": "chunk-payload",
+                "byte_offset": 12,
+                "bit_offset": null,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefTruncated",
+                "message": "chunk b'HDR ' at offset 4: need 271 bytes, stream has 148"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-payload",
+              "byte_offset": 12,
+              "bit_offset": null,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefTruncated",
+              "message": "chunk b'HDR ' at offset 4: need 271 bytes, stream has 148"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "TruncatedStreamError",
+              "message": "stream truncated while reading chunk b'HDR ' payload: wanted 255 bytes, got 136"
+            },
+            "mutation_id": "flip-hdr-length",
+            "description": "伪造 HDR chunk 声明长度低字节（32→255，容器 walks 越界/错位）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-blk-index",
+              "kind": "byte-flip",
+              "description": "翻转首个 BLK 块索引字节（无重封）",
+              "reseal": false,
+              "byte_offset": 56,
+              "bit_offset": 448,
+              "old_byte": 0,
+              "new_byte": 255,
+              "xor": 255,
+              "chunk_header_offset": 48,
+              "mutated_len": 148
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 48,
+                "bit_offset": 384,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d139278b computed 729bba09"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 48,
+              "bit_offset": 384,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d139278b computed 729bba09"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d139278b, computed 729bba09"
+            },
+            "mutation_id": "flip-blk-index",
+            "description": "翻转首个 BLK 块索引字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-entropy-byte",
+              "kind": "byte-flip",
+              "description": "翻转熵区中部字节（无重封）",
+              "reseal": false,
+              "byte_offset": 92,
+              "bit_offset": 736,
+              "old_byte": 127,
+              "new_byte": 128,
+              "xor": 255,
+              "chunk_header_offset": 48,
+              "mutated_len": 148
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 48,
+                "bit_offset": 384,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d139278b computed 09954cbe"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 48,
+              "bit_offset": 384,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d139278b computed 09954cbe"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'BLK ' at offset 48: stored d139278b, computed 09954cbe"
+            },
+            "mutation_id": "flip-entropy-byte",
+            "description": "翻转熵区中部字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          },
+          {
+            "injection": {
+              "mutation_id": "flip-trl-crc",
+              "kind": "byte-flip",
+              "description": "翻转 TRL CRC 首字节（无重封）",
+              "reseal": false,
+              "byte_offset": 144,
+              "bit_offset": 1152,
+              "old_byte": 66,
+              "new_byte": 189,
+              "xor": 255,
+              "chunk_header_offset": 116,
+              "mutated_len": 148
+            },
+            "ref": {
+              "outcome": "rejected",
+              "error_type": "RefCrc",
+              "location": {
+                "stage": "chunk-crc",
+                "byte_offset": 116,
+                "bit_offset": 928,
+                "block_index": null,
+                "coord": null,
+                "error_type": "RefCrc",
+                "message": "CRC mismatch in chunk b'TRL ' at offset 116: stored c1c5adbd computed c1c5ad42"
+              }
+            },
+            "observed_location": {
+              "stage": "chunk-crc",
+              "byte_offset": 116,
+              "bit_offset": 928,
+              "block_index": null,
+              "coord": null,
+              "error_type": "RefCrc",
+              "message": "CRC mismatch in chunk b'TRL ' at offset 116: stored c1c5adbd computed c1c5ad42"
+            },
+            "detected": true,
+            "main": {
+              "outcome": "rejected",
+              "error_type": "ChecksumError",
+              "message": "CRC mismatch in chunk b'TRL ' at offset 116: stored c1c5adbd, computed c1c5ad42"
+            },
+            "mutation_id": "flip-trl-crc",
+            "description": "翻转 TRL CRC 首字节（无重封）",
+            "expect": "reject",
+            "expect_stage": "chunk-crc"
+          }
+        ]
+      }
+    }
+  ],
+  "matrix": {
+    "total": 20,
+    "passed": 14,
+    "failed": 6,
+    "failures": [
+      {
+        "label": "M2-quick B1 C3 GR",
+        "spec": {
+          "width": 3,
+          "height": 2,
+          "channels": 3,
+          "bits": 1,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 2,
+        "passed": false,
+        "error_type": "RefRange",
+        "message": "block 0 (2,1,c=0): reconstructed -1 outside [0,1] (P=0, d=-1, u=1)"
+      },
+      {
+        "label": "M2-quick B8 C3 GR",
+        "spec": {
+          "width": 3,
+          "height": 2,
+          "channels": 3,
+          "bits": 8,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 2,
+        "passed": false,
+        "error_type": "RefRange",
+        "message": "block 0 (1,1,c=0): reconstructed -3 outside [0,255] (P=31, d=-34, u=67)"
+      },
+      {
+        "label": "M2-quick B16 C1 GR",
+        "spec": {
+          "width": 3,
+          "height": 2,
+          "channels": 1,
+          "bits": 16,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 2,
+        "passed": false,
+        "error_type": "RefRange",
+        "message": "block 0 (2,1,c=0): reconstructed 71523 outside [0,65535] (P=45778, d=25745, u=51490)"
+      },
+      {
+        "label": "M2-quick B16 C3 GR",
+        "spec": {
+          "width": 3,
+          "height": 2,
+          "channels": 3,
+          "bits": 16,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 2,
+        "passed": false,
+        "error_type": "RefRange",
+        "message": "block 0 (2,1,c=1): reconstructed -2967 outside [0,65535] (P=19014, d=-21981, u=43961)"
+      },
+      {
+        "label": "M2-quick B64 C1 GR",
+        "spec": {
+          "width": 3,
+          "height": 2,
+          "channels": 1,
+          "bits": 64,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 2,
+        "passed": false,
+        "error_type": "RefRange",
+        "message": "block 0 (1,1,c=0): reconstructed -628237720661498924 outside [0,18446744073709551615] (P=2236369168418930182, d=-2864606889080429106, u=5729213778160858211)"
+      },
+      {
+        "label": "M2-quick B64 C3 GR",
+        "spec": {
+          "width": 3,
+          "height": 2,
+          "channels": 3,
+          "bits": 64,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 2,
+        "passed": false,
+        "error_type": "RefRange",
+        "message": "block 0 (2,1,c=0): reconstructed -13426813318668736473 outside [0,18446744073709551615] (P=59458420894474311, d=-13486271739563210784, u=26972543479126421567)"
+      }
+    ],
+    "results_sample": [
+      {
+        "label": "M1-quick L0 P1 E0",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 0
+        },
+        "predictor": 1,
+        "entropy": 0,
+        "block_rows": 1,
+        "stream_bytes": 227,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      },
+      {
+        "label": "M1-quick L0 P1 E1",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 0
+        },
+        "predictor": 1,
+        "entropy": 1,
+        "block_rows": 1,
+        "stream_bytes": 224,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      },
+      {
+        "label": "M1-quick L0 P3 E0",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 1,
+        "stream_bytes": 227,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      },
+      {
+        "label": "M1-quick L0 P3 E1",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 0
+        },
+        "predictor": 3,
+        "entropy": 1,
+        "block_rows": 1,
+        "stream_bytes": 224,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      },
+      {
+        "label": "M1-quick L1 P1 E0",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 1
+        },
+        "predictor": 1,
+        "entropy": 0,
+        "block_rows": 1,
+        "stream_bytes": 227,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      },
+      {
+        "label": "M1-quick L1 P1 E1",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 1
+        },
+        "predictor": 1,
+        "entropy": 1,
+        "block_rows": 1,
+        "stream_bytes": 224,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      },
+      {
+        "label": "M1-quick L1 P3 E0",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 1
+        },
+        "predictor": 3,
+        "entropy": 0,
+        "block_rows": 1,
+        "stream_bytes": 227,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      },
+      {
+        "label": "M1-quick L1 P3 E1",
+        "spec": {
+          "width": 4,
+          "height": 3,
+          "channels": 3,
+          "bits": 12,
+          "layout": 1
+        },
+        "predictor": 3,
+        "entropy": 1,
+        "block_rows": 1,
+        "stream_bytes": 224,
+        "main_roundtrip": true,
+        "ref_match": true,
+        "content_crc_ok": true,
+        "stage_count": 36,
+        "expected_stages": 36,
+        "passed": true
+      }
+    ]
+  },
+  "mutations_summary": [
+    {
+      "check_id": "mutations/catalog/hand_wrap_restart",
+      "passed": true,
+      "mutation_count": 6,
+      "detected": 6
+    },
+    {
+      "check_id": "mutations/catalog/hand_black_collision",
+      "passed": true,
+      "mutation_count": 6,
+      "detected": 6
+    },
+    {
+      "check_id": "mutations/catalog/hand_interleave_b16",
+      "passed": true,
+      "mutation_count": 6,
+      "detected": 6
+    }
+  ],
+  "bounded": {
+    "limits_config": {
+      "cpu_seconds": 5.0,
+      "memory_mb": 1024,
+      "wall_seconds": 25.0,
+      "worker_installs_rlimits_before_imports": true
+    },
+    "limit_selftest": {
+      "spin_probe": {
+        "outcome": "worker-crash",
+        "probe": "spin",
+        "returncode": -24,
+        "wall_s": 2.042,
+        "stderr_tail": "",
+        "stdout_tail": "",
+        "limits": {
+          "cpu_seconds": 2,
+          "memory_mb": 1024,
+          "wall_seconds": 15
+        }
+      },
+      "alloc_probe": {
+        "outcome": "memory_limit",
+        "probe": "alloc",
+        "allocated_mb": 80,
+        "max_rss_kb": 91908,
+        "limits": {
+          "cpu_seconds": 10,
+          "memory_mb": 96,
+          "wall_seconds": 20
+        },
+        "wall_s": 0.029,
+        "returncode": 0
+      },
+      "cpu_limit_enforced": true,
+      "memory_limit_enforced": true
+    },
+    "probes": [
+      {
+        "outcome": "rejected",
+        "probe": "ref",
+        "elapsed_s": 0.000129,
+        "error": {
+          "stage": "seed",
+          "byte_offset": 156,
+          "bit_offset": 1248,
+          "block_index": 1,
+          "coord": null,
+          "error_type": "RefBlockRejected",
+          "message": "block 1 missing history seeds: payload 11B ends before meta+seeds (12B); seed region expected at file byte 156"
+        },
+        "max_rss_kb": 30592,
+        "limits": {
+          "cpu_seconds": 5.0,
+          "memory_mb": 1024,
+          "wall_seconds": 25.0
+        },
+        "wall_s": 0.022,
+        "returncode": 0,
+        "probe_name": "missing-restart/ref"
+      },
+      {
+        "outcome": "rejected",
+        "probe": "main",
+        "elapsed_s": 0.000127,
+        "error": {
+          "error_type": "TruncatedStreamError",
+          "message": "block #1 payload 11B shorter than meta+seeds 12B"
+        },
+        "max_rss_kb": 30592,
+        "limits": {
+          "cpu_seconds": 5.0,
+          "memory_mb": 1024,
+          "wall_seconds": 25.0
+        },
+        "wall_s": 0.023,
+        "returncode": 0,
+        "probe_name": "missing-restart/main"
+      },
+      {
+        "outcome": "rejected",
+        "probe": "ref",
+        "elapsed_s": 0.000329,
+        "error": {
+          "stage": "content-crc",
+          "byte_offset": 375,
+          "bit_offset": 3000,
+          "block_index": null,
+          "coord": null,
+          "error_type": "RefCrc",
+          "message": "content CRC mismatch: TRL 5a3e918c vs reference recompute 8b17c1b8"
+        },
+        "max_rss_kb": 30592,
+        "limits": {
+          "cpu_seconds": 5.0,
+          "memory_mb": 1024,
+          "wall_seconds": 25.0
+        },
+        "wall_s": 0.022,
+        "returncode": 0,
+        "probe_name": "bad-seed/ref-strict-crc"
+      },
+      {
+        "outcome": "rejected",
+        "probe": "main",
+        "elapsed_s": 0.000368,
+        "error": {
+          "error_type": "ChecksumError",
+          "message": "content CRC mismatch: stream says 5a3e918c, recomputed 8b17c1b8; decoded samples are corrupt"
+        },
+        "max_rss_kb": 30592,
+        "limits": {
+          "cpu_seconds": 5.0,
+          "memory_mb": 1024,
+          "wall_seconds": 25.0
+        },
+        "wall_s": 0.023,
+        "returncode": 0,
+        "probe_name": "bad-seed/main"
+      },
+      {
+        "outcome": "decoded",
+        "probe": "ref",
+        "elapsed_s": 5.8e-05,
+        "sample_count": 4,
+        "content_crc_ok": true,
+        "block_count": 1,
+        "max_rss_kb": 30592,
+        "limits": {
+          "cpu_seconds": 5.0,
+          "memory_mb": 1024,
+          "wall_seconds": 25.0
+        },
+        "wall_s": 0.02,
+        "returncode": 0,
+        "probe_name": "black-mode-mut/ref"
+      },
+      {
+        "outcome": "rejected",
+        "probe": "ref",
+        "elapsed_s": 0.002474,
+        "error": {
+          "stage": "chunk-payload",
+          "byte_offset": 55118,
+          "bit_offset": null,
+          "block_index": null,
+          "coord": null,
+          "error_type": "RefTruncated",
+          "message": "chunk b'BLK ' at offset 55110: need 64286 bytes, stream has 55182"
+        },
+        "max_rss_kb": 30592,
+        "limits": {
+          "cpu_seconds": 5.0,
+          "memory_mb": 1024,
+          "wall_seconds": 25.0
+        },
+        "wall_s": 0.023,
+        "returncode": 0,
+        "probe_name": "big16-prefix-cut/ref"
+      }
+    ],
+    "all_probes_terminated_under_limits": true,
+    "passed": true
+  },
+  "metrics": [
+    {
+      "case_id": "extreme_pairs_b8",
+      "title": "2×2·8bit 最小/最大棋盘相邻",
+      "image": {
+        "width": 2,
+        "height": 2,
+        "channels": 1,
+        "bits": 8,
+        "layout": 0
+      },
+      "predictor": 3,
+      "predictor_name": "paeth",
+      "entropy": 0,
+      "entropy_name": "golomb-rice",
+      "block_rows": 1,
+      "raw_canonical_bytes": 4,
+      "iic_bytes": 134,
+      "overhead_bytes": 130,
+      "iic_over_raw_ratio": 33.5,
+      "compression_ratio_raw_over_iic": 0.029851,
+      "total_bits_per_sample_container_inclusive": 268.0,
+      "origin": "main-encode",
+      "blocks": 2,
+      "entropy_payload_bytes": 6,
+      "seed_payload_bytes": 2,
+      "block_meta_bytes": 22,
+      "chunk_and_container_overhead_bytes": 104,
+      "entropy_bits_per_sample": 12.0,
+      "content_crc_ok": true
+    },
+    {
+      "case_id": "big_boundary_b64",
+      "title": "大样本 48×16·64bit 全位宽边界（仅验收/CLI）",
+      "image": {
+        "width": 48,
+        "height": 16,
+        "channels": 1,
+        "bits": 64,
+        "layout": 0
+      },
+      "predictor": 1,
+      "predictor_name": "left",
+      "entropy": 0,
+      "entropy_name": "golomb-rice",
+      "block_rows": 4,
+      "raw_canonical_bytes": 6144,
+      "iic_bytes": 6436,
+      "overhead_bytes": 292,
+      "iic_over_raw_ratio": 1.047526,
+      "compression_ratio_raw_over_iic": 0.95463,
+      "total_bits_per_sample_container_inclusive": 67.0417,
+      "origin": "main-encode",
+      "blocks": 4,
+      "entropy_payload_bytes": 6232,
+      "seed_payload_bytes": 32,
+      "block_meta_bytes": 44,
+      "chunk_and_container_overhead_bytes": 128,
+      "entropy_bits_per_sample": 64.9167,
+      "content_crc_ok": true
+    },
+    {
+      "case_id": "hand_wrap_restart",
+      "title": "行尾极值↔下行首像素回绕 · 合法逐行重启（手工 golden）",
+      "image": {
+        "width": 4,
+        "height": 3,
+        "channels": 1,
+        "bits": 8,
+        "layout": 0
+      },
+      "predictor": 1,
+      "predictor_name": "left",
+      "entropy": 0,
+      "entropy_name": "golomb-rice",
+      "block_rows": 1,
+      "raw_canonical_bytes": 12,
+      "iic_bytes": 399,
+      "overhead_bytes": 387,
+      "iic_over_raw_ratio": 33.25,
+      "compression_ratio_raw_over_iic": 0.030075,
+      "total_bits_per_sample_container_inclusive": 266.0,
+      "origin": "forge-golden",
+      "blocks": 3,
+      "entropy_payload_bytes": 247,
+      "seed_payload_bytes": 3,
+      "block_meta_bytes": 33,
+      "chunk_and_container_overhead_bytes": 116,
+      "entropy_bits_per_sample": 164.6667,
+      "content_crc_ok": true
+    },
+    {
+      "case_id": "hand_black_collision",
+      "title": "全黑 2×2·1bit · 像素哈希相等的引用决策（手工 golden）",
+      "image": {
+        "width": 2,
+        "height": 2,
+        "channels": 1,
+        "bits": 1,
+        "layout": 0
+      },
+      "predictor": 3,
+      "predictor_name": "paeth",
+      "entropy": 0,
+      "entropy_name": "golomb-rice",
+      "block_rows": 2,
+      "raw_canonical_bytes": 4,
+      "iic_bytes": 105,
+      "overhead_bytes": 101,
+      "iic_over_raw_ratio": 26.25,
+      "compression_ratio_raw_over_iic": 0.038095,
+      "total_bits_per_sample_container_inclusive": 210.0,
+      "origin": "forge-golden",
+      "blocks": 1,
+      "entropy_payload_bytes": 1,
+      "seed_payload_bytes": 1,
+      "block_meta_bytes": 11,
+      "chunk_and_container_overhead_bytes": 92,
+      "entropy_bits_per_sample": 2.0,
+      "content_crc_ok": true
+    },
+    {
+      "case_id": "hand_interleave_b16",
+      "title": "三通道交错 3×2·16bit · 极值差分与固定位宽（手工 golden）",
+      "image": {
+        "width": 3,
+        "height": 2,
+        "channels": 3,
+        "bits": 16,
+        "layout": 0
+      },
+      "predictor": 1,
+      "predictor_name": "left",
+      "entropy": 1,
+      "entropy_name": "fixed-b+1",
+      "block_rows": 2,
+      "raw_canonical_bytes": 36,
+      "iic_bytes": 148,
+      "overhead_bytes": 112,
+      "iic_over_raw_ratio": 4.111111,
+      "compression_ratio_raw_over_iic": 0.243243,
+      "total_bits_per_sample_container_inclusive": 65.7778,
+      "origin": "forge-golden",
+      "blocks": 1,
+      "entropy_payload_bytes": 39,
+      "seed_payload_bytes": 6,
+      "block_meta_bytes": 11,
+      "chunk_and_container_overhead_bytes": 92,
+      "entropy_bits_per_sample": 17.3333,
+      "content_crc_ok": true
+    }
+  ],
+  "failures": [
+    {
+      "check_id": "catalog/big_boundary_b16",
+      "title": "目录样例三路径核对：大样本 192×96×3·16bit 位宽边界与行回绕",
+      "evidence": {
+        "case_id": "big_boundary_b16",
+        "origin": "main-encode",
+        "samples": 55296,
+        "stage_count": 0,
+        "ref_matches_original": false,
+        "ref_content_crc_ok": false,
+        "ref_failure": {
+          "stage": "range",
+          "byte_offset": 1264,
+          "bit_offset": 10119,
+          "block_index": 0,
+          "coord": [
+            4,
+            1,
+            2
+          ],
+          "error_type": "RefRange",
+          "message": "block 0 (4,1,c=2): reconstructed -17297 outside [0,65535] (P=23546, d=-40843, u=81685)"
+        },
+        "landmarks": [],
+        "landmarks_ok": true,
+        "main_crossdecode": {
+          "matches_original": true,
+          "crc_verified": true,
+          "block_count": 12
+        },
+        "pixel_fingerprint": {
+          "sha256_canonical_raw": "ad247369ce4138f904ed4819cd186eb28596b1d0d8ad0f57bf90b29361e46d34",
+          "sha256_samples_joined": "cf2bfb037975ffed569c88f0957ef657f475b5821ef53ab83d7969b4c55608cc",
+          "additive_sum": 1802401775,
+          "raw_bytes": 110592
+        },
+        "stream_bytes": 110365,
+        "tags": [
+          "large",
+          "bit-width-boundary",
+          "wraparound",
+          "strip-boundary"
+        ]
+      }
+    },
+    {
+      "check_id": "catalog/interleave_chan4_b12",
+      "title": "目录样例三路径核对：48×32×4·12bit 四通道交错",
+      "evidence": {
+        "case_id": "interleave_chan4_b12",
+        "origin": "main-encode",
+        "samples": 6144,
+        "stage_count": 0,
+        "ref_matches_original": false,
+        "ref_content_crc_ok": false,
+        "ref_failure": {
+          "stage": "range",
+          "byte_offset": 527,
+          "bit_offset": 4223,
+          "block_index": 0,
+          "coord": [
+            31,
+            1,
+            1
+          ],
+          "error_type": "RefRange",
+          "message": "block 0 (31,1,c=1): reconstructed 4224 outside [0,4095] (P=4092, d=132, u=264)"
+        },
+        "landmarks": [],
+        "landmarks_ok": true,
+        "main_crossdecode": {
+          "matches_original": true,
+          "crc_verified": true,
+          "block_count": 8
+        },
+        "pixel_fingerprint": {
+          "sha256_canonical_raw": "52a18b88a57ca8317f02ed8dd79f69e12b5deb9568b0feea1e3321bd8901d031",
+          "sha256_samples_joined": "401a62d0383accf24999b16ea532ebc5822b1a10d556810c832796e026d41574",
+          "additive_sum": 11005532,
+          "raw_bytes": 12288
+        },
+        "stream_bytes": 8144,
+        "tags": [
+          "large",
+          "channel-interleave",
+          "bit-width-boundary"
+        ]
+      }
+    }
+  ],
+  "seed_count": 6
+}

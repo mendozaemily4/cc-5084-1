@@ -13,6 +13,10 @@ const state = {
   lastIic: null,         // Uint8Array
   inspect: null,        // /api/decode response
   inspectIic: null,     // Uint8Array
+  regressionCaseId: null, // catalog regression case currently loaded (if any)
+  accVerify: null,       // last /api/acceptance-verify response
+  statusTimer: null,
+  statusStartedAt: 0,
 };
 
 const SEG_COLORS = {
@@ -63,6 +67,19 @@ async function apiJSON(url, obj) {
   });
   let data = null;
   try { data = await resp.json(); } catch (_) { /* non-JSON error */ }
+  if (!resp.ok || !data || data.ok === false) {
+    const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
+    const err = new Error(msg);
+    err.status = resp.status;
+    return Promise.reject(err);
+  }
+  return data;
+}
+
+async function apiGetJSON(url) {
+  const resp = await fetch(url, { method: 'GET' });
+  let data = null;
+  try { data = await resp.json(); } catch (_) { /* non-JSON */ }
   if (!resp.ok || !data || data.ok === false) {
     const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
     const err = new Error(msg);
@@ -245,8 +262,10 @@ function renderChunkTable(el, checks, allOk) {
 
 /* --------------------------------------------------------------- compare */
 
-function setSource(spec, samples, infoText) {
+function setSource(spec, samples, infoText, regressionCaseId = null) {
   state.source = { spec, samples };
+  state.regressionCaseId = regressionCaseId;
+  state.accVerify = null;
   const box = $('sourceInfo');
   box.hidden = false;
   box.textContent = infoText;
@@ -254,6 +273,31 @@ function setSource(spec, samples, infoText) {
   $('resultPanel').hidden = true;
   $('emptyState').style.display = '';
   $('compareError').hidden = true;
+  $('accVerifyBtn').disabled = true;
+  resetAcceptanceCard('已载入新图像；点击“编码并逐样本对照”后将自动运行独立验收。');
+  setRunStatus('idle', '空闲 · 图像已载入，等待编码');
+}
+
+/* ------------------------------------------------------------- run status */
+
+function setRunStatus(kind, text) {
+  const pill = $('runStatusPill');
+  if (!pill) return;
+  pill.className = 'run-pill ' + kind;
+  $('runStatusText').textContent = text;
+  const elapsed = $('runElapsed');
+  if (state.statusTimer) { clearInterval(state.statusTimer); state.statusTimer = null; }
+  if (kind === 'running') {
+    state.statusStartedAt = performance.now();
+    elapsed.textContent = '0.0s';
+    state.statusTimer = setInterval(() => {
+      elapsed.textContent = ((performance.now() - state.statusStartedAt) / 1000).toFixed(1) + 's';
+    }, 100);
+  } else if (kind === 'done') {
+    elapsed.textContent = ((performance.now() - state.statusStartedAt) / 1000).toFixed(2) + 's';
+  } else {
+    elapsed.textContent = '';
+  }
 }
 
 function parseRawInBrowser() {
@@ -345,6 +389,8 @@ async function runEncode() {
   const btn = $('encodeBtn');
   btn.disabled = true;
   btn.textContent = '编码 / 解码核对中…';
+  setRunStatus('running', '整数压缩运行中：编码 → 主解码器复核…');
+  const t0 = performance.now();
   try {
     const { spec, samples } = state.source;
     const enc = await apiJSON('/api/encode', {
@@ -357,11 +403,18 @@ async function runEncode() {
     state.lastEncode = enc;
     state.lastIic = bytesFromB64(enc.iic_b64);
     renderCompare(enc);
+    renderDiffAnomalies(enc, spec);
     $('downloadIicBtn').disabled = false;
     $('exportDiffBtn').disabled = false;
     $('chunkCheckBtn').disabled = false;
+    $('accVerifyBtn').disabled = false;
+    const ms = Math.round(performance.now() - t0);
+    setRunStatus('done', `编码完成 · ${fmtInt(enc.stats.sample_count)} 样本 · ` +
+      `主对照不一致 ${enc.stats.mismatches} · ${ms} ms`);
     runCompareChunkCheck();
+    runAcceptanceVerify();
   } catch (e) {
+    setRunStatus('error', '编码失败：' + e.message);
     showError($('compareError'), e.message);
   } finally {
     btn.disabled = false;
@@ -375,6 +428,8 @@ async function loadDemo() {
     patternRadio.checked = true;
     $('source-file-box').hidden = true;
     $('source-pattern-box').hidden = false;
+    const regBox = $('source-regression-box');
+    if (regBox) regBox.hidden = true;
   }
   $('patName').value = 'interleaved';
   $('patW').value = '64';
@@ -498,6 +553,246 @@ async function runCompareChunkCheck() {
     renderChunkTable(el, res.checks, res.all_ok);
   } catch (e) {
     el.innerHTML = `<div class="error-box">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+/* ------------------------------------------------------- diff anomaly scan */
+
+function coordFromFlatIndex(i, spec) {
+  const W = spec.width, H = spec.height, C = spec.channels;
+  if (spec.layout === 1) {
+    const ch = Math.floor(i / (W * H));
+    const rem = i % (W * H);
+    return [rem % W, Math.floor(rem / W), ch];
+  }
+  const y = Math.floor(i / (W * C));
+  const rem = i % (W * C);
+  return [rem % W, y, rem % C];
+}
+
+function renderDiffAnomalies(enc, spec) {
+  const box = $('diffAnomalyBox');
+  const list = $('diffAnomalyList');
+  const diff = enc.diff || [];
+  const bad = [];
+  for (let i = 0; i < diff.length; i++) {
+    if (diff[i] !== 0) {
+      const [x, y, c] = coordFromFlatIndex(i, spec);
+      bad.push({ i, x, y, c, d: diff[i], orig: state.source.samples[i],
+                 recon: enc.reconstructed[i] });
+      if (bad.length >= 50) break;
+    }
+  }
+  box.hidden = false;
+  if (bad.length === 0) {
+    list.innerHTML = '<div class="anomaly-empty">✓ 扫描全部 ' + fmtInt(diff.length) +
+      ' 个样本：原图 − 重建差均为 0，未发现重建/差值异常。</div>';
+  } else {
+    list.innerHTML = bad.map((a) => `<div class="anomaly-item">
+      <span class="coord">(${a.x}, ${a.y}, c=${a.c})</span> 扁平#${a.i} ·
+      原图=<span class="vals">${fmtInt(a.orig)}</span> · 重建=<span class="vals">${fmtInt(a.recon)}</span> ·
+      差=<span class="vals">${fmtInt(a.d)}</span></div>`).join('') +
+      (enc.stats.mismatches > 50 ? `<div class="hint">仅显示前 50 条，共 ${enc.stats.mismatches} 个不一致。</div>` : '');
+  }
+}
+
+/* ------------------------------------------------------- independent acc */
+
+function resetAcceptanceCard(statusText) {
+  $('accStatus').textContent = statusText;
+  $('accVerdict').hidden = true;
+  $('accSummary').hidden = true;
+  $('accAnomalyBox').hidden = true;
+  $('accStageDetails').hidden = true;
+  $('accSuiteDetails').hidden = true;
+  state.accVerify = null;
+}
+
+function accStatCard(label, value, cls = '', sub = '') {
+  return `<div class="stat"><div class="k">${escapeHtml(label)}</div>
+    <div class="v ${cls}">${escapeHtml(String(value))}</div>
+    <div class="sub">${escapeHtml(sub)}</div></div>`;
+}
+
+async function runAcceptanceVerify() {
+  if (!state.lastEncode || !state.lastEncode.iic_b64) return;
+  const status = $('accStatus');
+  status.textContent = '独立参照解码器运行中（自有 CRC/位游标/预测实现，逐阶段核对）…';
+  try {
+    const res = await apiJSON('/api/acceptance-verify', {
+      case_id: state.regressionCaseId,
+      iic_b64: state.lastEncode.iic_b64,
+    });
+    state.accVerify = res;
+    renderAcceptanceVerify(res);
+  } catch (e) {
+    status.textContent = '独立验收调用失败：' + e.message;
+    const v = $('accVerdict');
+    v.hidden = false;
+    v.className = 'verdict bad';
+    v.textContent = '✗ 独立验收端点错误：' + e.message;
+  }
+}
+
+function renderAcceptanceVerify(res) {
+  const status = $('accStatus');
+  const verdict = $('accVerdict');
+  const summary = $('accSummary');
+  const anomalyBox = $('accAnomalyBox');
+  const anomalyList = $('accAnomalyList');
+  const stageDetails = $('accStageDetails');
+
+  if (res.outcome === 'rejected') {
+    status.textContent = '独立参照解码器拒绝了该码流。';
+    verdict.hidden = false;
+    verdict.className = 'verdict bad';
+    const loc = res.location || {};
+    verdict.textContent = `✗ 独立参照拒绝：${res.error_type || 'RefError'} @ stage=${loc.stage || '?'} ` +
+      `byte=${loc.byte_offset ?? '?'} bit=${loc.bit_offset ?? '?'} — ${loc.message || ''}`;
+    summary.hidden = true;
+    anomalyBox.hidden = true;
+    stageDetails.hidden = true;
+    return;
+  }
+
+  const hasCase = !!res.case_id;
+  const passed = hasCase ? !!res.ok : true;
+  status.textContent = `独立参照解码完成：${fmtInt(res.stage_count || 0)} 个符号阶段；` +
+    `chunk/容器 CRC 由独立实现校验，内容 CRC=${res.content_crc_ok ? '一致' : '不一致'}。`;
+  verdict.hidden = false;
+  verdict.className = 'verdict ' + (passed ? 'ok' : 'bad');
+  if (passed) {
+    verdict.textContent = hasCase
+      ? `✓ 独立验收通过：参照解码器逐阶段还原 ${fmtInt(res.stage_count)} 个样本，与回归样例原图逐点一致，内容 CRC 一致；` +
+        `主对照路径与独立路径未共享预测/映射代码。`
+      : `✓ 独立参照解码成功（当前流未关联回归样例，仅做结构/阶段核对）：${fmtInt(res.stage_count)} 个阶段。`;
+  } else {
+    verdict.textContent = `✗ 独立验收发现不一致：重建匹配=${res.samples_match}，异常 ${res.anomaly_total} 条，内容 CRC=${res.content_crc_ok}`;
+  }
+
+  summary.hidden = false;
+  summary.innerHTML = [
+    accStatCard('独立解码', res.outcome || '-', passed ? 'good' : 'bad'),
+    accStatCard('阶段数', fmtInt(res.stage_count || 0), '', '与样本数对照'),
+    accStatCard('逐样本一致', hasCase ? (res.samples_match ? '是' : '否') : '未关联样例',
+      hasCase && res.samples_match ? 'good' : 'bad'),
+    accStatCard('内容 CRC', res.content_crc_ok ? '通过' : '不一致', res.content_crc_ok ? 'good' : 'bad'),
+    accStatCard('重建异常', fmtInt(res.anomaly_total || 0),
+      (res.anomaly_total || 0) === 0 ? 'good' : 'bad', '独立路径坐标核对'),
+    accStatCard('码流字节', fmtInt(res.stream_bytes), '', '独立读取长度'),
+  ].join('');
+
+  if (hasCase) {
+    anomalyBox.hidden = false;
+    if ((res.anomaly_total || 0) === 0) {
+      anomalyList.innerHTML = '<div class="anomaly-empty">✓ 独立参照还原的全部样本与回归原图一致，无异常坐标。</div>';
+    } else {
+      anomalyList.innerHTML = res.anomalies.map((a) => `<div class="anomaly-item">
+        <span class="coord">(${a.coord[0]}, ${a.coord[1]}, c=${a.coord[2]})</span> 扁平#${a.flat_index} ·
+        期望=<span class="vals">${fmtInt(a.expected)}</span> · 独立还原=<span class="vals">${fmtInt(a.actual)}</span>
+      </div>`).join('') + (res.anomaly_total > res.anomalies.length
+        ? `<div class="hint">仅显示前 ${res.anomalies.length} 条，共 ${res.anomaly_total} 条。</div>` : '');
+    }
+  } else {
+    anomalyBox.hidden = true;
+  }
+
+  const stages = res.stage_preview || [];
+  if (stages.length) {
+    stageDetails.hidden = false;
+    $('accStageTable').querySelector('tbody').innerHTML = stages.map((s) => `<tr>
+      <td>${s.x}</td><td>${s.y}</td><td>${s.c}</td>
+      <td class="num">${fmtInt(s.pred)}</td>
+      <td>${escapeHtml(s.rule)}</td>
+      <td class="num">${fmtInt(s.residual_d)}</td>
+      <td class="num">${fmtInt(s.mapped_u)}</td>
+      <td class="num">${fmtInt(s.value)}</td>
+      <td class="num">${s.bit_offset_end}</td></tr>`).join('');
+  } else {
+    stageDetails.hidden = true;
+  }
+}
+
+async function loadRegressionCases() {
+  const sel = $('regCaseSelect');
+  try {
+    const data = await apiGetJSON('/api/regression-cases');
+    sel.innerHTML = data.cases.map((c) =>
+      `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('');
+    if (data.cases.length) sel.value = data.cases[0].id;
+  } catch (e) {
+    sel.innerHTML = `<option value="">回归样例列表加载失败：${escapeHtml(e.message)}</option>`;
+  }
+}
+
+async function loadSelectedRegressionCase() {
+  const caseId = $('regCaseSelect').value;
+  if (!caseId) { showError($('compareError'), '请先选择一个验收回归样例'); return; }
+  clearError($('compareError'));
+  const btn = $('loadRegCaseBtn');
+  btn.disabled = true;
+  btn.textContent = '正在从后端载入…';
+  try {
+    const data = await apiJSON('/api/regression-load', { case_id: caseId });
+    const src = data.source;
+    setSource(
+      { width: src.width, height: src.height, channels: src.channels, bits: src.bits, layout: src.layout },
+      src.samples,
+      `回归样例 ${data.case.title} · ${src.width}×${src.height}×${src.channels} · ${src.bits} bit · ` +
+      `${fmtInt(src.samples.length)} 样本 · 指纹 ${data.fingerprint.sha256_canonical_raw.slice(0, 12)}…`,
+      caseId,
+    );
+    $('optPredictor').value = data.options.predictor;
+    $('optEntropy').value = data.options.entropy;
+    $('optBlockRows').value = data.options.block_rows;
+    const meta = $('regCaseMeta');
+    meta.hidden = false;
+    meta.innerHTML = `<strong>${escapeHtml(data.case.title)}</strong><br>${escapeHtml(data.case.description)}<br>` +
+      `<span class="hint">标签：${data.case.tags.map(escapeHtml).join(' / ')}；` +
+      `推荐选项已填入，可手动改选预测模式后编码。</span>`;
+    document.querySelector('input[name="sourceMode"][value="regression"]').checked = true;
+    $('source-file-box').hidden = true;
+    $('source-pattern-box').hidden = true;
+    $('source-regression-box').hidden = false;
+    setRunStatus('idle', `回归样例已打开：${data.case.id}（推荐 P${data.options.predictor}/${data.options.entropy}/br${data.options.block_rows}），等待手动编码`);
+  } catch (e) {
+    showError($('compareError'), e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '从压缩对照窗口打开该回归样例';
+  }
+}
+
+async function runAcceptanceSuiteButton() {
+  const btn = $('accSuiteBtn');
+  const body = $('accSuiteBody');
+  const details = $('accSuiteDetails');
+  btn.disabled = true;
+  details.hidden = false;
+  body.innerHTML = '<p class="hint">后端运行验收套件（quick：黄金阶段 + 目录交叉 + 专项 artifact + 切断 + 矩阵 + 变异 + 资源探测）…</p>';
+  try {
+    const res = await apiJSON('/api/acceptance-suite', { quick: true });
+    const checks = (res.checks || []).map((c) =>
+      `<div class="suite-check ${c.passed ? 'pass' : 'fail'}"><span>${escapeHtml(c.check_id)}</span>` +
+      `<span>${c.passed ? 'PASS' : 'FAIL'}</span></div>`).join('');
+    const probes = (res.bounded && res.bounded.probes || []).map((p) =>
+      `<div class="acc-probe-row">${escapeHtml(p.name)} → ${escapeHtml(p.outcome)}` +
+      (p.stage ? ` @ ${escapeHtml(p.stage)}` : '') + `</div>`).join('');
+    const metrics = (res.metrics || []).map((m) =>
+      `<div class="acc-probe-row">${escapeHtml(m.case_id)}：RAW ${fmtInt(m.raw_canonical_bytes)}B → ` +
+      `IIC ${fmtInt(m.iic_bytes)}B（${m.iic_over_raw_ratio}×，${m.total_bits_per_sample_container_inclusive} bps）</div>`).join('');
+    body.innerHTML =
+      `<p class="${res.ok ? 'acc-ok-text' : 'acc-bad-text'}"><strong>套件${res.ok ? '全部通过' : '存在失败'}：` +
+      `${res.checks_passed}/${res.checks_total} 检查；矩阵 ${res.matrix.passed}/${res.matrix.total}；` +
+      `资源上限自检=${res.bounded_passed}；耗时 ${res.elapsed_s}s</strong></p>` +
+      `<div style="margin:8px 0">${checks}</div>` +
+      `<h3 style="font-size:13px;color:var(--accent-2)">受限探测</h3>${probes}` +
+      `<h3 style="font-size:13px;color:var(--accent-2)">开销/压缩率（仅已验证样例）</h3>${metrics}` +
+      `<p class="hint">完整报告与失败种子 bundle 由 <code>python3 -m acceptance.run</code> 生成。</p>`;
+  } catch (e) {
+    body.innerHTML = `<div class="error-box">验收套件运行失败：${escapeHtml(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -634,6 +929,7 @@ function initSourceMode() {
       const mode = document.querySelector('input[name="sourceMode"]:checked').value;
       $('source-file-box').hidden = mode !== 'file';
       $('source-pattern-box').hidden = mode !== 'pattern';
+      $('source-regression-box').hidden = mode !== 'regression';
     });
   });
 }
@@ -652,6 +948,10 @@ function init() {
   });
   $('exportDiffBtn').addEventListener('click', exportDiffCsv);
   $('chunkCheckBtn').addEventListener('click', runCompareChunkCheck);
+  $('loadRegCaseBtn').addEventListener('click', loadSelectedRegressionCase);
+  $('accVerifyBtn').addEventListener('click', runAcceptanceVerify);
+  $('accSuiteBtn').addEventListener('click', runAcceptanceSuiteButton);
+  loadRegressionCases().catch(() => {});
 
   $('inspectBtn').addEventListener('click', async () => {
     const file = $('iicFile').files[0];

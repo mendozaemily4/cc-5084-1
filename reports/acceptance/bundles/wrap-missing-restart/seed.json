@@ -1,0 +1,173 @@
+{
+  "schema": "iic-acceptance-seed/1",
+  "seed_id": "wrap-missing-restart",
+  "title": "失败种子：回绕图缺失块1历史种子",
+  "description": "4×3×1 B8 手工回绕图；块1为 11 字节纯 meta（缺种子区）。验收应在 byte 156/bit 1248 的 seed 阶段只拒绝块1，块0/2 可正反恢复。",
+  "created_at": "2026-12-02T20:29:37Z",
+  "case_id": "hand_wrap_restart",
+  "image": {
+    "width": 4,
+    "height": 3,
+    "channels": 1,
+    "bits": 8,
+    "layout": 0,
+    "samples": [
+      0,
+      10,
+      128,
+      255,
+      0,
+      200,
+      1,
+      0,
+      255,
+      0,
+      64,
+      64
+    ]
+  },
+  "expect": {
+    "outcome": "block-isolated",
+    "rejected_block": 1,
+    "stage": "seed",
+    "byte_offset": 156,
+    "bit_offset": 1248,
+    "surviving_blocks": [
+      0,
+      2
+    ],
+    "row_bytes_hex": {
+      "0": "000a80ff",
+      "2": "ff004040"
+    }
+  },
+  "streams": [
+    {
+      "name": "legal.iic",
+      "build": {
+        "kind": "forge-explicit",
+        "params": {
+          "width": 4,
+          "height": 3,
+          "channels": 1,
+          "bits": 8,
+          "layout": 0,
+          "predictor": 1,
+          "entropy": 0,
+          "block_rows": 1
+        },
+        "blocks": [
+          {
+            "index": 0,
+            "y0": 0,
+            "row_count": 1,
+            "k": 0,
+            "seeds": [
+              0
+            ],
+            "us": [
+              0,
+              20,
+              236,
+              254
+            ],
+            "entropy_mode": 0
+          },
+          {
+            "index": 1,
+            "y0": 1,
+            "row_count": 1,
+            "k": 0,
+            "seeds": [
+              0
+            ],
+            "us": [
+              0,
+              400,
+              397,
+              1
+            ],
+            "entropy_mode": 0
+          },
+          {
+            "index": 2,
+            "y0": 2,
+            "row_count": 1,
+            "k": 0,
+            "seeds": [
+              255
+            ],
+            "us": [
+              0,
+              509,
+              128,
+              0
+            ],
+            "entropy_mode": 0
+          }
+        ],
+        "content_crc_from_image": true
+      }
+    },
+    {
+      "name": "target.iic",
+      "build": {
+        "kind": "forge-explicit",
+        "params": {
+          "width": 4,
+          "height": 3,
+          "channels": 1,
+          "bits": 8,
+          "layout": 0,
+          "predictor": 1,
+          "entropy": 0,
+          "block_rows": 1
+        },
+        "blocks": [
+          {
+            "index": 0,
+            "y0": 0,
+            "row_count": 1,
+            "k": 0,
+            "seeds": [
+              0
+            ],
+            "us": [
+              0,
+              20,
+              236,
+              254
+            ],
+            "entropy_mode": 0
+          },
+          {
+            "index": 1,
+            "y0": 1,
+            "row_count": 1,
+            "k": 0,
+            "seeds": null,
+            "us": [],
+            "entropy_mode": 0
+          },
+          {
+            "index": 2,
+            "y0": 2,
+            "row_count": 1,
+            "k": 0,
+            "seeds": [
+              255
+            ],
+            "us": [
+              0,
+              509,
+              128,
+              0
+            ],
+            "entropy_mode": 0
+          }
+        ],
+        "content_crc_from_image": true
+      }
+    }
+  ]
+}

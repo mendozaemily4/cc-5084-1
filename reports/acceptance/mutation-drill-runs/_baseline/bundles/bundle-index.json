@@ -1,0 +1,89 @@
+{
+  "schema": "iic-acceptance-bundle-index/1",
+  "bundles": [
+    {
+      "seed_id": "golden-hand_wrap_restart",
+      "title": "[重建种子] 行尾极值↔下行首像素回绕 · 合法逐行重启（手工 golden）",
+      "path": "reports/acceptance/mutation-drill-runs/_baseline/bundles/golden-hand_wrap_restart",
+      "expect_summary": {
+        "outcome": "all-stages-match"
+      },
+      "expect_matches": {
+        "decoded_and_matches": true
+      },
+      "target_outcome": "decoded"
+    },
+    {
+      "seed_id": "golden-hand_black_collision",
+      "title": "[重建种子] 全黑 2×2·1bit · 像素哈希相等的引用决策（手工 golden）",
+      "path": "reports/acceptance/mutation-drill-runs/_baseline/bundles/golden-hand_black_collision",
+      "expect_summary": {
+        "outcome": "all-stages-match"
+      },
+      "expect_matches": {
+        "decoded_and_matches": true
+      },
+      "target_outcome": "decoded"
+    },
+    {
+      "seed_id": "golden-hand_interleave_b16",
+      "title": "[重建种子] 三通道交错 3×2·16bit · 极值差分与固定位宽（手工 golden）",
+      "path": "reports/acceptance/mutation-drill-runs/_baseline/bundles/golden-hand_interleave_b16",
+      "expect_summary": {
+        "outcome": "all-stages-match"
+      },
+      "expect_matches": {
+        "decoded_and_matches": true
+      },
+      "target_outcome": "decoded"
+    },
+    {
+      "seed_id": "wrap-missing-restart",
+      "title": "失败种子：回绕图缺失块1历史种子",
+      "path": "reports/acceptance/mutation-drill-runs/_baseline/bundles/wrap-missing-restart",
+      "expect_summary": {
+        "outcome": "block-isolated",
+        "rejected_block": 1,
+        "stage": "seed",
+        "byte_offset": 156,
+        "bit_offset": 1248
+      },
+      "expect_matches": {
+        "rejected_block": true,
+        "reject_stage": true,
+        "byte_offset": true,
+        "bit_offset": true,
+        "surviving_blocks": true,
+        "reverse_bit_equal": true,
+        "row_bytes_0": true,
+        "row_bytes_2": true
+      },
+      "target_outcome": "rejected"
+    },
+    {
+      "seed_id": "wrap-bad-seed-propagation",
+      "title": "失败种子：块1种子 0→1（重封CRC）传播边界",
+      "path": "reports/acceptance/mutation-drill-runs/_baseline/bundles/wrap-bad-seed-propagation",
+      "expect_summary": {
+        "outcome": "grid-diverge-then-content-crc"
+      },
+      "expect_matches": {
+        "content_crc_rejected_or_mismatch": true
+      },
+      "target_outcome": "rejected"
+    },
+    {
+      "seed_id": "black-mode-collision",
+      "title": "失败种子：全黑流预测模式 3→1 重封（哈希碰撞决策）",
+      "path": "reports/acceptance/mutation-drill-runs/_baseline/bundles/black-mode-collision",
+      "expect_summary": {
+        "outcome": "provenance-reject",
+        "bit_offset": 200
+      },
+      "expect_matches": {
+        "black_pixels_still_decode": true
+      },
+      "target_outcome": "decoded"
+    }
+  ]
+}

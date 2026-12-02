@@ -33,6 +33,7 @@
         <div class="seg-source">
           <label><input type="radio" name="sourceMode" value="file" checked> 本地原始整数文件</label>
           <label><input type="radio" name="sourceMode" value="pattern"> 内置验证图案</label>
+          <label><input type="radio" name="sourceMode" value="regression"> 验收回归样例</label>
         </div>
 
         <div id="source-file-box">
@@ -83,6 +84,18 @@
           <button class="btn secondary" id="genPatternBtn">生成图案（后端实际运算）</button>
         </div>
 
+        <div id="source-regression-box" hidden>
+          <label class="field">独立验收回归样例（手工 golden / 位宽边界大样本）
+            <select id="regCaseSelect">
+              <option value="">正在从 /api/regression-cases 加载…</option>
+            </select>
+          </label>
+          <button class="btn secondary" id="loadRegCaseBtn">从压缩对照窗口打开该回归样例</button>
+          <p class="hint">载入后会自动设置该样例的推荐预测/熵/块行数；你仍可手动改选预测模式再编码，
+            验收卡片将用与主实现结构不同的独立参照解码器重新核对原图重建与逐样本差。</p>
+          <div id="regCaseMeta" class="source-info" hidden></div>
+        </div>
+
         <div id="sourceInfo" class="source-info" hidden></div>
       </div>
 
@@ -114,6 +127,12 @@
             <option value="64">64</option>
           </select>
         </label>
+        <div class="run-status-row">
+          <span class="run-pill idle" id="runStatusPill" role="status" aria-live="polite">
+            <span class="run-dot"></span><span id="runStatusText">空闲 · 等待载入图像</span>
+          </span>
+          <span class="run-elapsed" id="runElapsed"></span>
+        </div>
         <button class="btn primary big" id="encodeBtn" disabled>编码并逐样本对照</button>
         <div id="compareError" class="error-box" hidden></div>
       </div>
@@ -191,6 +210,41 @@
           </div>
           <div id="hoverReadout" class="hover-readout">将鼠标移到任意图上查看逐样本数值（坐标 / 通道 / 原图 / 重建 / 差）。</div>
           <div class="verdict" id="verdict"></div>
+          <div id="diffAnomalyBox" class="anomaly-box" hidden>
+            <h3>原图重建与逐样本差相关异常（对照路径扫描，最多列 50 条）</h3>
+            <div id="diffAnomalyList" class="anomaly-list"></div>
+          </div>
+        </div>
+
+        <div class="card acceptance-card" id="acceptanceCard">
+          <div class="view-head">
+            <h2>独立验收层 · 简明参照解码器（与主实现不同结构，逐阶段核对）</h2>
+            <div class="view-controls">
+              <button class="btn secondary" id="accVerifyBtn" disabled>对当前码流运行独立验收</button>
+              <button class="btn" id="accSuiteBtn">运行验收套件</button>
+            </div>
+          </div>
+          <div id="accStatus" class="acc-status">尚未运行：编码完成后将自动用独立参照解码器复核当前码流。</div>
+          <div id="accVerdict" class="verdict" hidden></div>
+          <div id="accSummary" class="stat-grid acc-stat-grid" hidden></div>
+          <div id="accAnomalyBox" class="anomaly-box" hidden>
+            <h3>独立核对发现的重建异常坐标</h3>
+            <div id="accAnomalyList" class="anomaly-list"></div>
+          </div>
+          <details class="block-details" id="accStageDetails" hidden>
+            <summary>逐阶段轨迹预览（前 24 个符号：预测 P / 规则 / 残差 d / 映射 u / 还原样本）</summary>
+            <div class="table-wrap">
+              <table class="data-table compact" id="accStageTable">
+                <thead><tr><th>x</th><th>y</th><th>c</th><th class="num">P</th><th>规则</th>
+                  <th class="num">d</th><th class="num">u</th><th class="num">还原</th><th class="num">位末偏移</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="block-details" id="accSuiteDetails" hidden>
+            <summary>验收套件结果（检查清单 / 变异 / 资源上限 / 开销指标）</summary>
+            <div id="accSuiteBody"></div>
+          </details>
         </div>
       </div>
     </section>
@@ -262,6 +316,7 @@
 <footer class="footer">
   <span>IIC1 Integer Image Codec · 纯标准库 Python 实现</span>
   <span>命令行：<code>python -m intimg.cli encode/decode/info/selftest/gui</code></span>
+  <span>独立验收：<code>python -m acceptance.run</code> · <code>python3 tools/mutation_drill.py</code></span>
   <span>格式说明：<code>docs/FORMAT.md</code> · 使用文档：<code>README.md</code></span>
 </footer>
 

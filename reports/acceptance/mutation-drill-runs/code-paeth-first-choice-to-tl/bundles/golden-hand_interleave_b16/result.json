@@ -1,0 +1,31 @@
+{
+  "seed_id": "golden-hand_interleave_b16",
+  "target": "legal.iic",
+  "expect": {
+    "outcome": "all-stages-match",
+    "stage_count": 18
+  },
+  "stream_bytes": 148,
+  "decode": {
+    "outcome": "decoded",
+    "content_crc_ok": true,
+    "samples_match_original": true,
+    "blocks": 1
+  },
+  "recovery": {
+    "forward_blocks": [
+      0
+    ],
+    "reverse_blocks": [
+      0
+    ],
+    "rejected": {},
+    "reverse_bit_equal": true,
+    "block_row_hex": {
+      "0": "0000ffffd204008000002e16ffff0100ffffffff010000000000ffffffffe80300802a00"
+    }
+  },
+  "expect_matches": {
+    "decoded_and_matches": true
+  }
+}

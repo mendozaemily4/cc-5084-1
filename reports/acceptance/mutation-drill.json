@@ -1,0 +1,821 @@
+{
+  "schema": "iic-mutation-drill/1",
+  "generated_at": "2026-12-02T20:23:18+00:00",
+  "acceptance_version": "iic-acceptance",
+  "mode": "quick",
+  "quick": true,
+  "environment": {
+    "python": "3.11.2",
+    "platform": "linux"
+  },
+  "pre_drill_git_clean": true,
+  "targets": {
+    "intimg/entropy.py": "f46b2166c02738b17b9da41dc6a299b10dc5acef4a066c8bf5459650d4ffebc6",
+    "intimg/predictors.py": "4f6389103a8192647314360ff4591ab58d89ca37a20b3b65f0b150de2b12b654"
+  },
+  "baseline": {
+    "returncode": 0,
+    "wall_s": 2.97,
+    "timed_out": false,
+    "report_exists": true,
+    "report_summary": {
+      "checks_total": 21,
+      "checks_passed": 21,
+      "checks_failed": 0,
+      "matrix": {
+        "total": 20,
+        "passed": 20,
+        "failed": 0,
+        "results_sample": [
+          {
+            "label": "M1-quick L0 P1 E0",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 0
+            },
+            "predictor": 1,
+            "entropy": 0,
+            "block_rows": 1,
+            "stream_bytes": 227,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          },
+          {
+            "label": "M1-quick L0 P1 E1",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 0
+            },
+            "predictor": 1,
+            "entropy": 1,
+            "block_rows": 1,
+            "stream_bytes": 224,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          },
+          {
+            "label": "M1-quick L0 P3 E0",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 0
+            },
+            "predictor": 3,
+            "entropy": 0,
+            "block_rows": 1,
+            "stream_bytes": 227,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          },
+          {
+            "label": "M1-quick L0 P3 E1",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 0
+            },
+            "predictor": 3,
+            "entropy": 1,
+            "block_rows": 1,
+            "stream_bytes": 224,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          },
+          {
+            "label": "M1-quick L1 P1 E0",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 1
+            },
+            "predictor": 1,
+            "entropy": 0,
+            "block_rows": 1,
+            "stream_bytes": 227,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          },
+          {
+            "label": "M1-quick L1 P1 E1",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 1
+            },
+            "predictor": 1,
+            "entropy": 1,
+            "block_rows": 1,
+            "stream_bytes": 224,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          },
+          {
+            "label": "M1-quick L1 P3 E0",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 1
+            },
+            "predictor": 3,
+            "entropy": 0,
+            "block_rows": 1,
+            "stream_bytes": 227,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          },
+          {
+            "label": "M1-quick L1 P3 E1",
+            "spec": {
+              "width": 4,
+              "height": 3,
+              "channels": 3,
+              "bits": 12,
+              "layout": 1
+            },
+            "predictor": 3,
+            "entropy": 1,
+            "block_rows": 1,
+            "stream_bytes": 224,
+            "main_roundtrip": true,
+            "ref_match": true,
+            "content_crc_ok": true,
+            "stage_count": 36,
+            "expected_stages": 36,
+            "passed": true
+          }
+        ]
+      },
+      "bounded_passed": true,
+      "verified_sample_ids": [
+        "big_boundary_b16",
+        "big_boundary_b64",
+        "extreme_pairs_b8",
+        "hand_black_collision",
+        "hand_interleave_b16",
+        "hand_wrap_restart",
+        "interleave_chan4_b12"
+      ],
+      "ok": true,
+      "elapsed_s": 2.86
+    },
+    "failed_check_ids": [],
+    "log_tail": "",
+    "stderr_tail": ""
+  },
+  "mutants": [
+    {
+      "mid": "code-zigzag-odd-offbyone",
+      "title": "残差映射规则变异：zigzag 奇数反映射少减 1",
+      "detail": "unmap_residual 奇数分支由 -((u>>1)+1) 改为 -(u>>1)，所有负残差还原值产生 -1 偏差；独立参照解码器使用自有映射，必须在 golden/catalog/matrix 中识别不一致。",
+      "file_rel": "intimg/entropy.py",
+      "old": "    if u & 1:\n        return -((u >> 1) + 1)\n",
+      "new": "    if u & 1:\n        return -(u >> 1)\n",
+      "rule_family": "residual-mapping",
+      "expected_failure_families": [
+        "golden/hand_wrap_restart",
+        "catalog/",
+        "matrix"
+      ],
+      "run_dir": "reports/acceptance/mutation-drill-runs/code-zigzag-odd-offbyone",
+      "original_sha256": "f46b2166c02738b17b9da41dc6a299b10dc5acef4a066c8bf5459650d4ffebc6",
+      "mutant_sha256": "203b970533b50d6bc49460bba955f40f8b68350514e4f662cf35b57cadfeea17",
+      "restored_sha256": "f46b2166c02738b17b9da41dc6a299b10dc5acef4a066c8bf5459650d4ffebc6",
+      "restore_verified": true,
+      "killed": true,
+      "family_hits": {
+        "golden/hand_wrap_restart": true,
+        "catalog/": true,
+        "matrix": false
+      },
+      "run": {
+        "returncode": 1,
+        "wall_s": 2.67,
+        "timed_out": false,
+        "report_exists": true,
+        "report_summary": {
+          "checks_total": 21,
+          "checks_passed": 15,
+          "checks_failed": 6,
+          "matrix": {
+            "total": 20,
+            "passed": 5,
+            "failed": 15,
+            "results_sample": [
+              {
+                "label": "M1-quick L0 P1 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 1,
+                "entropy": 0,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (2,0,c=1) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              },
+              {
+                "label": "M1-quick L0 P1 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 1,
+                "entropy": 1,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (2,0,c=1) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              },
+              {
+                "label": "M1-quick L0 P3 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 3,
+                "entropy": 0,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (2,0,c=1) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              },
+              {
+                "label": "M1-quick L0 P3 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 3,
+                "entropy": 1,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (2,0,c=1) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              },
+              {
+                "label": "M1-quick L1 P1 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 1,
+                "entropy": 0,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (3,0,c=0) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              },
+              {
+                "label": "M1-quick L1 P1 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 1,
+                "entropy": 1,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (3,0,c=0) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              },
+              {
+                "label": "M1-quick L1 P3 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 3,
+                "entropy": 0,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (3,0,c=0) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              },
+              {
+                "label": "M1-quick L1 P3 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 3,
+                "entropy": 1,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "VerificationError",
+                "message": "block #0 sample (3,0,c=0) reconstructed as 4096 outside [0, 4095] (residual/prediction arithmetic or corrupted stream)"
+              }
+            ]
+          },
+          "bounded_passed": true,
+          "verified_sample_ids": [
+            "hand_black_collision"
+          ],
+          "ok": false,
+          "elapsed_s": 2.57
+        },
+        "failed_check_ids": [
+          "golden/hand_wrap_restart",
+          "golden/hand_interleave_b16",
+          "catalog/extreme_pairs_b8",
+          "catalog/big_boundary_b16",
+          "catalog/interleave_chan4_b12",
+          "catalog/big_boundary_b64"
+        ],
+        "log_tail": "========================================================================\nIIC1 acceptance suite (quick) -> /workspace/reports/acceptance/mutation-drill-runs/code-zigzag-odd-offbyone\nchecks 15/21 passed; matrix 5/20; bounded=True; ok=False; elapsed=2.57s\nreport: /workspace/reports/acceptance/mutation-drill-runs/code-zigzag-odd-offbyone/acceptance-report.md\nbundles: 6 seeds under /workspace/reports/acceptance/mutation-drill-runs/code-zigzag-odd-offbyone/bundles\n  - golden-hand_wrap_restart     target=decoded expect_matches={'decoded_and_matches': True}\n  - golden-hand_black_collision  target=decoded expect_matches={'decoded_and_matches': True}\n  - golden-hand_interleave_b16   target=decoded expect_matches={'decoded_and_matches': True}\n  - wrap-missing-restart         target=rejected expect_matches={'rejected_block': True, 'reject_stage': True, 'byte_offset': True, 'bit_offset': True, 'surviving_blocks': True, 'reverse_bit_equal': True, 'row_bytes_0': True, 'row_bytes_2': True}\n  - wrap-bad-seed-propagation    target=rejected expect_matches={'content_crc_rejected_or_mismatch': True}\n  - black-mode-collision         target=decoded expect_matches={'black_pixels_still_decode': True}\n\nFAILURES:\n  ✗ golden/hand_wrap_restart: 手工 golden 逐阶段核对：行尾极值↔下行首像素回绕 · 合法逐行重启（手工 golden）\n  ✗ golden/hand_interleave_b16: 手工 golden 逐阶段核对：三通道交错 3×2·16bit · 极值差分与固定位宽（手工 golden）\n  ✗ catalog/extreme_pairs_b8: 目录样例三路径核对：2×2·8bit 最小/最大棋盘相邻\n  ✗ catalog/big_boundary_b16: 目录样例三路径核对：大样本 192×96×3·16bit 位宽边界与行回绕\n  ✗ catalog/interleave_chan4_b12: 目录样例三路径核对：48×32×4·12bit 四通道交错\n  ✗ catalog/big_boundary_b64: 目录样例三路径核对：大样本 48×16·64bit 全位宽边界（仅验收/CLI）\n========================================================================\n",
+        "stderr_tail": ""
+      }
+    },
+    {
+      "mid": "code-left-predictor-plus-one",
+      "title": "预测规则变异：左邻预测返回值被 +1",
+      "detail": "predict_at 的 PRED_LEFT 分支在有左邻时返回 left+1；手工 golden 回绕流的逐阶段字面量由独立参照核对，生产解码器对独立锻造码流的交叉解码必然失配。",
+      "file_rel": "intimg/predictors.py",
+      "old": "    if mode == PRED_LEFT:\n        if left is not None:\n            return left\n",
+      "new": "    if mode == PRED_LEFT:\n        if left is not None:\n            return left + 1\n",
+      "rule_family": "predictor-rule",
+      "expected_failure_families": [
+        "golden/hand_wrap_restart",
+        "catalog/",
+        "matrix"
+      ],
+      "run_dir": "reports/acceptance/mutation-drill-runs/code-left-predictor-plus-one",
+      "original_sha256": "4f6389103a8192647314360ff4591ab58d89ca37a20b3b65f0b150de2b12b654",
+      "mutant_sha256": "caae73043b002d2e78a07cc7093553912e712e11d08c8fe41eb954905834b526",
+      "restored_sha256": "4f6389103a8192647314360ff4591ab58d89ca37a20b3b65f0b150de2b12b654",
+      "restore_verified": true,
+      "killed": true,
+      "family_hits": {
+        "golden/hand_wrap_restart": true,
+        "catalog/": true,
+        "matrix": false
+      },
+      "run": {
+        "returncode": 1,
+        "wall_s": 2.95,
+        "timed_out": false,
+        "report_exists": true,
+        "report_summary": {
+          "checks_total": 21,
+          "checks_passed": 18,
+          "checks_failed": 3,
+          "matrix": {
+            "total": 20,
+            "passed": 14,
+            "failed": 6,
+            "results_sample": [
+              {
+                "label": "M1-quick L0 P1 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 1,
+                "entropy": 0,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "RefRange",
+                "message": "block 0 (1,0,c=1): reconstructed -1 outside [0,4095] (P=4095, d=-4096, u=8191)"
+              },
+              {
+                "label": "M1-quick L0 P1 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 1,
+                "entropy": 1,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "RefRange",
+                "message": "block 0 (1,0,c=1): reconstructed -1 outside [0,4095] (P=4095, d=-4096, u=8191)"
+              },
+              {
+                "label": "M1-quick L0 P3 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 3,
+                "entropy": 0,
+                "block_rows": 1,
+                "stream_bytes": 227,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L0 P3 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 3,
+                "entropy": 1,
+                "block_rows": 1,
+                "stream_bytes": 224,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L1 P1 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 1,
+                "entropy": 0,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "RefRange",
+                "message": "block 0 (2,0,c=0): reconstructed -2 outside [0,4095] (P=4094, d=-4096, u=8191)"
+              },
+              {
+                "label": "M1-quick L1 P1 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 1,
+                "entropy": 1,
+                "block_rows": 1,
+                "passed": false,
+                "error_type": "RefRange",
+                "message": "block 0 (2,0,c=0): reconstructed -2 outside [0,4095] (P=4094, d=-4096, u=8191)"
+              },
+              {
+                "label": "M1-quick L1 P3 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 3,
+                "entropy": 0,
+                "block_rows": 1,
+                "stream_bytes": 227,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L1 P3 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 3,
+                "entropy": 1,
+                "block_rows": 1,
+                "stream_bytes": 224,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              }
+            ]
+          },
+          "bounded_passed": true,
+          "verified_sample_ids": [
+            "big_boundary_b16",
+            "extreme_pairs_b8",
+            "hand_black_collision",
+            "interleave_chan4_b12"
+          ],
+          "ok": false,
+          "elapsed_s": 2.84
+        },
+        "failed_check_ids": [
+          "golden/hand_wrap_restart",
+          "golden/hand_interleave_b16",
+          "catalog/big_boundary_b64"
+        ],
+        "log_tail": "========================================================================\nIIC1 acceptance suite (quick) -> /workspace/reports/acceptance/mutation-drill-runs/code-left-predictor-plus-one\nchecks 18/21 passed; matrix 14/20; bounded=True; ok=False; elapsed=2.84s\nreport: /workspace/reports/acceptance/mutation-drill-runs/code-left-predictor-plus-one/acceptance-report.md\nbundles: 6 seeds under /workspace/reports/acceptance/mutation-drill-runs/code-left-predictor-plus-one/bundles\n  - golden-hand_wrap_restart     target=decoded expect_matches={'decoded_and_matches': True}\n  - golden-hand_black_collision  target=decoded expect_matches={'decoded_and_matches': True}\n  - golden-hand_interleave_b16   target=decoded expect_matches={'decoded_and_matches': True}\n  - wrap-missing-restart         target=rejected expect_matches={'rejected_block': True, 'reject_stage': True, 'byte_offset': True, 'bit_offset': True, 'surviving_blocks': True, 'reverse_bit_equal': True, 'row_bytes_0': True, 'row_bytes_2': True}\n  - wrap-bad-seed-propagation    target=rejected expect_matches={'content_crc_rejected_or_mismatch': True}\n  - black-mode-collision         target=decoded expect_matches={'black_pixels_still_decode': True}\n\nFAILURES:\n  ✗ golden/hand_wrap_restart: 手工 golden 逐阶段核对：行尾极值↔下行首像素回绕 · 合法逐行重启（手工 golden）\n  ✗ golden/hand_interleave_b16: 手工 golden 逐阶段核对：三通道交错 3×2·16bit · 极值差分与固定位宽（手工 golden）\n  ✗ catalog/big_boundary_b64: 目录样例三路径核对：大样本 48×16·64bit 全位宽边界（仅验收/CLI）\n========================================================================\n",
+        "stderr_tail": ""
+      }
+    },
+    {
+      "mid": "code-paeth-first-choice-to-tl",
+      "title": "预测规则变异：Paeth 首选左邻 a 时改取左上角 c",
+      "detail": "paeth() 第一判定分支（pa<=pb 且 pa<=pc，正确选择 a）被改为返回 c；主编码矩阵中 Paeth 样例由生产路径编码/解码自洽，但结构不同的独立参照按正确 Paeth 规则重解码，必须出现重建分歧。",
+      "file_rel": "intimg/predictors.py",
+      "old": "    if pa <= pb and pa <= pc:\n        return a\n",
+      "new": "    if pa <= pb and pa <= pc:\n        return c\n",
+      "rule_family": "predictor-rule",
+      "expected_failure_families": [
+        "matrix",
+        "catalog/"
+      ],
+      "run_dir": "reports/acceptance/mutation-drill-runs/code-paeth-first-choice-to-tl",
+      "original_sha256": "4f6389103a8192647314360ff4591ab58d89ca37a20b3b65f0b150de2b12b654",
+      "mutant_sha256": "124f6f2ba2e0ac8b82d46085fcee337340a929a71078572964d367608ada7607",
+      "restored_sha256": "4f6389103a8192647314360ff4591ab58d89ca37a20b3b65f0b150de2b12b654",
+      "restore_verified": true,
+      "killed": true,
+      "family_hits": {
+        "matrix": false,
+        "catalog/": true
+      },
+      "run": {
+        "returncode": 1,
+        "wall_s": 2.54,
+        "timed_out": false,
+        "report_exists": true,
+        "report_summary": {
+          "checks_total": 21,
+          "checks_passed": 19,
+          "checks_failed": 2,
+          "matrix": {
+            "total": 20,
+            "passed": 14,
+            "failed": 6,
+            "results_sample": [
+              {
+                "label": "M1-quick L0 P1 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 1,
+                "entropy": 0,
+                "block_rows": 1,
+                "stream_bytes": 227,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L0 P1 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 1,
+                "entropy": 1,
+                "block_rows": 1,
+                "stream_bytes": 224,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L0 P3 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 3,
+                "entropy": 0,
+                "block_rows": 1,
+                "stream_bytes": 227,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L0 P3 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 0
+                },
+                "predictor": 3,
+                "entropy": 1,
+                "block_rows": 1,
+                "stream_bytes": 224,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L1 P1 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 1,
+                "entropy": 0,
+                "block_rows": 1,
+                "stream_bytes": 227,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L1 P1 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 1,
+                "entropy": 1,
+                "block_rows": 1,
+                "stream_bytes": 224,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L1 P3 E0",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 3,
+                "entropy": 0,
+                "block_rows": 1,
+                "stream_bytes": 227,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              },
+              {
+                "label": "M1-quick L1 P3 E1",
+                "spec": {
+                  "width": 4,
+                  "height": 3,
+                  "channels": 3,
+                  "bits": 12,
+                  "layout": 1
+                },
+                "predictor": 3,
+                "entropy": 1,
+                "block_rows": 1,
+                "stream_bytes": 224,
+                "main_roundtrip": true,
+                "ref_match": true,
+                "content_crc_ok": true,
+                "stage_count": 36,
+                "expected_stages": 36,
+                "passed": true
+              }
+            ]
+          },
+          "bounded_passed": true,
+          "verified_sample_ids": [
+            "big_boundary_b64",
+            "extreme_pairs_b8",
+            "hand_black_collision",
+            "hand_interleave_b16",
+            "hand_wrap_restart"
+          ],
+          "ok": false,
+          "elapsed_s": 2.45
+        },
+        "failed_check_ids": [
+          "catalog/big_boundary_b16",
+          "catalog/interleave_chan4_b12"
+        ],
+        "log_tail": "========================================================================\nIIC1 acceptance suite (quick) -> /workspace/reports/acceptance/mutation-drill-runs/code-paeth-first-choice-to-tl\nchecks 19/21 passed; matrix 14/20; bounded=True; ok=False; elapsed=2.45s\nreport: /workspace/reports/acceptance/mutation-drill-runs/code-paeth-first-choice-to-tl/acceptance-report.md\nbundles: 6 seeds under /workspace/reports/acceptance/mutation-drill-runs/code-paeth-first-choice-to-tl/bundles\n  - golden-hand_wrap_restart     target=decoded expect_matches={'decoded_and_matches': True}\n  - golden-hand_black_collision  target=decoded expect_matches={'decoded_and_matches': True}\n  - golden-hand_interleave_b16   target=decoded expect_matches={'decoded_and_matches': True}\n  - wrap-missing-restart         target=rejected expect_matches={'rejected_block': True, 'reject_stage': True, 'byte_offset': True, 'bit_offset': True, 'surviving_blocks': True, 'reverse_bit_equal': True, 'row_bytes_0': True, 'row_bytes_2': True}\n  - wrap-bad-seed-propagation    target=rejected expect_matches={'content_crc_rejected_or_mismatch': True}\n  - black-mode-collision         target=decoded expect_matches={'black_pixels_still_decode': True}\n\nFAILURES:\n  ✗ catalog/big_boundary_b16: 目录样例三路径核对：大样本 192×96×3·16bit 位宽边界与行回绕\n  ✗ catalog/interleave_chan4_b12: 目录样例三路径核对：48×32×4·12bit 四通道交错\n========================================================================\n",
+        "stderr_tail": ""
+      }
+    }
+  ],
+  "all_killed": true,
+  "all_restored": true,
+  "ok": true
+}

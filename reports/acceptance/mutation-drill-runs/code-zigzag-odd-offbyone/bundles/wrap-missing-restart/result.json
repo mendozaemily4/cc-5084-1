@@ -1,0 +1,69 @@
+{
+  "seed_id": "wrap-missing-restart",
+  "target": "target.iic",
+  "expect": {
+    "outcome": "block-isolated",
+    "rejected_block": 1,
+    "stage": "seed",
+    "byte_offset": 156,
+    "bit_offset": 1248,
+    "surviving_blocks": [
+      0,
+      2
+    ],
+    "row_bytes_hex": {
+      "0": "000a80ff",
+      "2": "ff004040"
+    }
+  },
+  "stream_bytes": 297,
+  "decode": {
+    "outcome": "rejected",
+    "error_type": "RefBlockRejected",
+    "location": {
+      "stage": "seed",
+      "byte_offset": 156,
+      "bit_offset": 1248,
+      "block_index": 1,
+      "coord": null,
+      "error_type": "RefBlockRejected",
+      "message": "block 1 missing history seeds: payload 11B ends before meta+seeds (12B); seed region expected at file byte 156"
+    }
+  },
+  "recovery": {
+    "forward_blocks": [
+      0,
+      2
+    ],
+    "reverse_blocks": [
+      0,
+      2
+    ],
+    "rejected": {
+      "1": {
+        "stage": "seed",
+        "byte_offset": 156,
+        "bit_offset": 1248,
+        "block_index": 1,
+        "coord": null,
+        "error_type": "RefBlockRejected",
+        "message": "block 1 missing history seeds: payload 11B ends before meta+seeds (12B); seed region expected at file byte 156"
+      }
+    },
+    "reverse_bit_equal": true,
+    "block_row_hex": {
+      "0": "000a80ff",
+      "2": "ff004040"
+    }
+  },
+  "expect_matches": {
+    "rejected_block": true,
+    "reject_stage": true,
+    "byte_offset": true,
+    "bit_offset": true,
+    "surviving_blocks": true,
+    "reverse_bit_equal": true,
+    "row_bytes_0": true,
+    "row_bytes_2": true
+  }
+}

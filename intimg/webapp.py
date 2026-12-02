@@ -8,6 +8,12 @@ comparison/inspection page plus JSON APIs that run the real codec in-process:
                            reconstructed samples and per-sample differences
 * ``POST /api/decode``   - decode an uploaded .iic stream (inspection page)
 * ``POST /api/chunkcheck`` - decode one stream through several input chunkings
+* ``GET  /api/regression-cases`` - list acceptance regression cases openable
+                                   from the comparison window
+* ``POST /api/regression-load`` - load one regression case image + options
+* ``POST /api/acceptance-verify`` - independent reference re-decode of a GUI
+                                     produced stream with stage/anomaly report
+* ``POST /api/acceptance-suite`` - run the in-process acceptance suite summary
 
 Launch with ``python -m intimg.cli gui`` or ``python run_gui.py``.
 """
@@ -177,6 +183,14 @@ def _decode_body(body: bytes) -> dict:
     }
 
 
+def _acceptance_service():
+    try:
+        from acceptance import service as acceptance_service
+    except ImportError as exc:  # pragma: no cover - acceptance layer ships in repo
+        raise IntImgError(f"independent acceptance layer unavailable: {exc}") from exc
+    return acceptance_service
+
+
 def _chunkcheck_body(body: bytes, query: dict[str, list[str]]) -> dict:
     raw_sizes = query.get("sizes", ["1,2,3,7,16,64,256,4096"])[0]
     sizes = [int(s) for s in raw_sizes.split(",") if s.strip()]
@@ -273,6 +287,9 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             self._send_json({"ok": True, "service": "iic1-gui", "version": __version__})
             return
+        if path == "/api/regression-cases":
+            self._send_json(_acceptance_service().list_gui_cases())
+            return
         self._send_error_json(404, IntImgError(f"unknown route {path}"))
 
     def do_POST(self) -> None:  # noqa: N802
@@ -291,10 +308,29 @@ class _Handler(BaseHTTPRequestHandler):
             elif path == "/api/chunkcheck":
                 query = parse_qs(parsed.query)
                 self._send_json(_chunkcheck_body(body, query))
+            elif path == "/api/regression-load":
+                payload = json.loads(body.decode("utf-8") or "{}")
+                case_id = str(payload.get("case_id", ""))
+                if not case_id:
+                    raise IntImgError("case_id is required")
+                self._send_json(_acceptance_service().load_gui_case(case_id))
+            elif path == "/api/acceptance-verify":
+                payload = json.loads(body.decode("utf-8") or "{}")
+                case_id = payload.get("case_id")
+                if case_id is not None:
+                    case_id = str(case_id)
+                self._send_json(_acceptance_service().verify_interactive(
+                    case_id, str(payload.get("iic_b64", ""))))
+            elif path == "/api/acceptance-suite":
+                payload = json.loads(body.decode("utf-8") or "{}") if body else {}
+                quick = bool(payload.get("quick", True))
+                self._send_json(_acceptance_service().run_suite_summary(quick=quick))
             else:
                 self._send_error_json(404, IntImgError(f"unknown route {path}"))
         except IntImgError as exc:
             self._send_error_json(400, exc)
+        except KeyError as exc:
+            self._send_error_json(400, IntImgError(f"unknown acceptance case {exc}"))
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             self._send_error_json(400, IntImgError(f"invalid JSON request: {exc}"))
         except ValueError as exc:
