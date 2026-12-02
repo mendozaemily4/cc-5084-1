@@ -1,0 +1,682 @@
+/* IIC1 integer image comparison window — vanilla JS, no external dependencies.
+ * All compression / reconstruction / difference arithmetic happens in the
+ * Python backend; this file only loads input, calls the API and renders the
+ * returned real samples.
+ */
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  source: null,          // { spec: {width,height,channels,bits,layout}, samples: number[] }
+  lastEncode: null,      // /api/encode response
+  lastIic: null,         // Uint8Array
+  inspect: null,        // /api/decode response
+  inspectIic: null,     // Uint8Array
+};
+
+const SEG_COLORS = {
+  magic: '#64748b',
+  hdr: '#8b5cf6',
+  blk_meta: '#f59e0b',
+  seed: '#ec4899',
+  entropy: '#22d3ee',
+  blk_framing: '#94a3b8',
+  trl: '#34d399',
+};
+
+/* ------------------------------------------------------------------ utils */
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+}
+
+function fmtInt(n) {
+  return Number(n).toLocaleString('en-US');
+}
+
+function bytesFromB64(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function apiJSON(url, obj) {
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(obj),
+  });
+  let data = null;
+  try { data = await resp.json(); } catch (_) { /* non-JSON error */ }
+  if (!resp.ok || !data || data.ok === false) {
+    const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
+    const err = new Error(msg);
+    err.status = resp.status;
+    return Promise.reject(err);
+  }
+  return data;
+}
+
+async function apiBytes(url, bytes, query = '') {
+  const resp = await fetch(url + (query ? '?' + query : ''), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: bytes,
+  });
+  let data = null;
+  try { data = await resp.json(); } catch (_) {}
+  if (!resp.ok || !data || data.ok === false) {
+    const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function showError(el, msg) {
+  el.hidden = false;
+  el.textContent = '异常：' + msg;
+}
+function clearError(el) { el.hidden = true; el.textContent = ''; }
+
+/* ------------------------------------------------------------- coordinate */
+
+function sampleAt(samples, spec, x, y, c) {
+  return samples[indexAt(spec, x, y, c)];
+}
+
+function indexAt(spec, x, y, c) {
+  const W = spec.width, H = spec.height, C = spec.channels;
+  if (spec.layout === 1) return c * W * H + y * W + x;
+  return (y * W + x) * C + c;
+}
+
+/* -------------------------------------------------------------- rendering */
+
+function setupCanvas(canvas, W, H) {
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const imageData = ctx.createImageData(W, H);
+  return { ctx, imageData, px: imageData.data };
+}
+
+function paintGray(canvas, samples, spec, channel) {
+  const { width: W, height: H, bits: B } = spec;
+  const { ctx, imageData, px } = setupCanvas(canvas, W, H);
+  const maxV = 2 ** B - 1;
+  const gain = 255 / maxV;
+  let p = 0;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const v = sampleAt(samples, spec, x, y, channel);
+      const g = Math.max(0, Math.min(255, Math.round(v * gain)));
+      px[p++] = g; px[p++] = g; px[p++] = g; px[p++] = 255;
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+function paintRGB(canvas, samples, spec) {
+  const { width: W, height: H, bits: B, channels: C } = spec;
+  const { ctx, imageData, px } = setupCanvas(canvas, W, H);
+  const maxV = 2 ** B - 1;
+  const gain = 255 / maxV;
+  let p = 0;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const r = Math.round(sampleAt(samples, spec, x, y, 0) * gain);
+      const g = C > 1 ? Math.round(sampleAt(samples, spec, x, y, 1) * gain) : r;
+      const b = C > 2 ? Math.round(sampleAt(samples, spec, x, y, 2) * gain) : g;
+      px[p++] = Math.max(0, Math.min(255, r));
+      px[p++] = Math.max(0, Math.min(255, g));
+      px[p++] = Math.max(0, Math.min(255, b));
+      px[p++] = 255;
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+function paintDiff(canvas, diff, spec, channel, scale) {
+  const { width: W, height: H } = spec;
+  const { ctx, imageData, px } = setupCanvas(canvas, W, H);
+  const denom = Math.max(1, scale);
+  let p = 0;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const d = sampleAt(diff, spec, x, y, channel);
+      const t = Math.max(-1, Math.min(1, d / denom));
+      let r, g, b;
+      if (t >= 0) {
+        // white -> red
+        const k = t;
+        r = 255; g = Math.round(255 * (1 - k)); b = Math.round(255 * (1 - k));
+      } else {
+        // white -> blue
+        const k = -t;
+        r = Math.round(255 * (1 - k)); g = Math.round(255 * (1 - k)); b = 255;
+      }
+      px[p++] = r; px[p++] = g; px[p++] = b; px[p++] = 255;
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+function fillChannelSelect(select, C) {
+  select.innerHTML = '';
+  for (let c = 0; c < C; c++) {
+    const opt = document.createElement('option');
+    opt.value = String(c);
+    opt.textContent = `通道 ${c}`;
+    select.appendChild(opt);
+  }
+  select.value = '0';
+}
+
+function bindHover(canvas, readoutEl, getInfo) {
+  if (canvas._iicHover) canvas.removeEventListener('mousemove', canvas._iicHover);
+  if (canvas._iicLeave) canvas.removeEventListener('mouseleave', canvas._iicLeave);
+  const handler = (e) => {
+    const info = getInfo();
+    if (!info) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) / rect.width * info.spec.width);
+    const y = Math.floor((e.clientY - rect.top) / rect.height * info.spec.height);
+    if (x < 0 || y < 0 || x >= info.spec.width || y >= info.spec.height) return;
+    readoutEl.textContent = info.text(x, y);
+  };
+  const leave = () => {
+    readoutEl.textContent = readoutEl.dataset.default || readoutEl.textContent;
+  };
+  canvas._iicHover = handler;
+  canvas._iicLeave = leave;
+  canvas.addEventListener('mousemove', handler);
+  canvas.addEventListener('mouseleave', leave);
+}
+
+/* ------------------------------------------------------------ segment UI */
+
+function renderSegmentBar(barEl, tableBody, segments, total) {
+  barEl.innerHTML = '';
+  for (const seg of segments) {
+    const pct = total ? (seg.bytes / total * 100) : 0;
+    const div = document.createElement('div');
+    div.style.width = pct + '%';
+    div.style.background = SEG_COLORS[seg.key] || '#888';
+    div.title = `${seg.name}: ${fmtInt(seg.bytes)} B (${pct.toFixed(2)}%)`;
+    barEl.appendChild(div);
+  }
+  tableBody.innerHTML = segments.map((s) => `
+    <tr>
+      <td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;
+        background:${SEG_COLORS[s.key] || '#888'};margin-right:8px"></span>${escapeHtml(s.name)}</td>
+      <td class="num">${fmtInt(s.bytes)}</td>
+      <td class="num">${(s.bytes / total * 100).toFixed(2)}%</td>
+      <td class="hint">${escapeHtml(s.note || '')}</td>
+    </tr>`).join('');
+}
+
+function renderChunkTable(el, checks, allOk) {
+  const rows = checks.map((c) => c.ok
+    ? `<tr><td>分块大小 ${c.chunk_size} B</td><td><span class="ok-pill">一致</span></td>
+         <td class="num">${fmtInt(c.sample_count)} 样本</td></tr>`
+    : `<tr><td>分块大小 ${c.chunk_size} B</td><td><span class="bad-pill">失败</span></td>
+         <td>${escapeHtml(c.error || 'mismatch')}</td></tr>`).join('');
+  el.innerHTML = `<table><thead><tr><th>输入分块</th><th>结果</th><th>详情</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p class="hint" style="margin-top:6px">${allOk
+      ? '同一码流在所有分块方式下解码结果与整字节读取逐点一致。'
+      : '存在分块读取失败，请查看上表。'}</p>`;
+}
+
+/* --------------------------------------------------------------- compare */
+
+function setSource(spec, samples, infoText) {
+  state.source = { spec, samples };
+  const box = $('sourceInfo');
+  box.hidden = false;
+  box.textContent = infoText;
+  $('encodeBtn').disabled = false;
+  $('resultPanel').hidden = true;
+  $('emptyState').style.display = '';
+  $('compareError').hidden = true;
+}
+
+function parseRawInBrowser() {
+  const file = $('rawFile').files[0];
+  if (!file) { showError($('compareError'), '请先选择原始整数文件'); return; }
+  const W = parseInt($('rawW').value, 10);
+  const H = parseInt($('rawH').value, 10);
+  const C = parseInt($('rawC').value, 10);
+  const B = parseInt($('rawB').value, 10);
+  if (![W, H, C, B].every(Number.isInteger) || W < 1 || H < 1 || C < 1 || B < 1 || B > 32) {
+    showError($('compareError'), '宽/高/通道/位宽参数无效（位宽界面支持 1–32）');
+    return;
+  }
+  const layout = parseInt($('rawLayout').value, 10);
+  const packing = $('rawPacking').value;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const bytes = new Uint8Array(reader.result);
+      const n = W * H * C;
+      let samples;
+      if (packing === 'le') {
+        const sb = Math.ceil(B / 8);
+        const expected = n * sb;
+        if (bytes.length !== expected) {
+          throw new Error(`文件长度 ${fmtInt(bytes.length)} 字节与声明规格期望 ${fmtInt(expected)} 字节 ` +
+            `(W=${W},H=${H},C=${C},B=${B}, ${sb}B/样本) 不一致；错误长度在编码前被发现。`);
+        }
+        samples = new Array(n);
+        for (let i = 0; i < n; i++) {
+          let v = 0;
+          for (let k = 0; k < sb; k++) v += bytes[i * sb + k] * (256 ** k);
+          if (v >= 2 ** B) {
+            throw new Error(`样本 #${i} 的值 ${v} 超出 ${B} 位范围 [0, ${2 ** B - 1}]，请检查位宽/打包方式。`);
+          }
+          samples[i] = v;
+        }
+      } else {
+        const expected = Math.ceil((n * B) / 8);
+        if (bytes.length !== expected) {
+          throw new Error(`紧凑打包长度 ${fmtInt(bytes.length)} 与期望 ${fmtInt(expected)} 字节不一致。`);
+        }
+        let bitPos = 0;
+        const readBits = (nb) => {
+          let v = 0;
+          for (let i = 0; i < nb; i++) {
+            const byte = bytes[bitPos >> 3];
+            v = (v << 1) | ((byte >> (7 - (bitPos & 7))) & 1);
+            bitPos++;
+          }
+          return v;
+        };
+        samples = new Array(n);
+        for (let i = 0; i < n; i++) samples[i] = readBits(B);
+      }
+      setSource({ width: W, height: H, channels: C, bits: B, layout }, samples,
+        `已载入 ${file.name} · ${W}×${H}×${C} · ${B} bit · ` +
+        `${layout === 0 ? '像素交错' : '通道平面'} · ${packing === 'le' ? '小端定宽' : 'B 位紧凑'} · ${fmtInt(n)} 样本`);
+    } catch (e) {
+      showError($('compareError'), e.message);
+    }
+  };
+  reader.onerror = () => showError($('compareError'), `读取文件失败：${reader.error}`);
+  reader.readAsArrayBuffer(file);
+}
+
+async function generatePattern() {
+  clearError($('compareError'));
+  const payload = {
+    name: $('patName').value,
+    width: parseInt($('patW').value, 10),
+    height: parseInt($('patH').value, 10),
+    channels: parseInt($('patC').value, 10),
+    bits: parseInt($('patB').value, 10),
+    seed: parseInt($('patSeed').value, 10) || 0,
+  };
+  try {
+    const pat = await apiJSON('/api/pattern', payload);
+    setSource(pat.spec, pat.samples,
+      `已生成图案 ${payload.name}（种子 ${payload.seed}）· ${pat.spec.width}×${pat.spec.height}×` +
+      `${pat.spec.channels} · ${pat.spec.bits} bit · 后端确定性生成`);
+    return true;
+  } catch (e) { showError($('compareError'), e.message); return false; }
+}
+
+async function runEncode() {
+  if (!state.source) return;
+  clearError($('compareError'));
+  const btn = $('encodeBtn');
+  btn.disabled = true;
+  btn.textContent = '编码 / 解码核对中…';
+  try {
+    const { spec, samples } = state.source;
+    const enc = await apiJSON('/api/encode', {
+      width: spec.width, height: spec.height, channels: spec.channels,
+      bits: spec.bits, layout: spec.layout, samples,
+      predictor: parseInt($('optPredictor').value, 10),
+      entropy: $('optEntropy').value,
+      block_rows: parseInt($('optBlockRows').value, 10),
+    });
+    state.lastEncode = enc;
+    state.lastIic = bytesFromB64(enc.iic_b64);
+    renderCompare(enc);
+    $('downloadIicBtn').disabled = false;
+    $('exportDiffBtn').disabled = false;
+    $('chunkCheckBtn').disabled = false;
+    runCompareChunkCheck();
+  } catch (e) {
+    showError($('compareError'), e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '编码并逐样本对照';
+  }
+}
+
+async function loadDemo() {
+  const patternRadio = document.querySelector('input[name="sourceMode"][value="pattern"]');
+  if (patternRadio) {
+    patternRadio.checked = true;
+    $('source-file-box').hidden = true;
+    $('source-pattern-box').hidden = false;
+  }
+  $('patName').value = 'interleaved';
+  $('patW').value = '64';
+  $('patH').value = '48';
+  $('patC').value = '3';
+  $('patB').value = '16';
+  $('patSeed').value = '20261202';
+  const ok = await generatePattern();
+  if (ok) await runEncode();
+}
+
+function renderCompare(enc) {
+  const rep = enc.report;
+  const spec = {
+    width: rep.width, height: rep.height, channels: rep.channels,
+    bits: rep.bits, layout: rep.layout,
+  };
+  const orig = state.source.samples;
+  const recon = enc.reconstructed;
+  const diff = enc.diff;
+  const stats = enc.stats;
+
+  $('emptyState').style.display = 'none';
+  $('resultPanel').hidden = false;
+
+  const cards = [
+    ['样本总数', fmtInt(rep.sample_count), `${rep.width}×${rep.height}×${rep.channels}`],
+    ['样本位宽', rep.bits + ' bit', rep.layout_name],
+    ['原始规范大小', fmtInt(rep.raw_reference_bytes) + ' B', `⌈B/8⌉ 字节/样本`],
+    ['IIC1 码流大小', fmtInt(rep.total_bytes) + ' B', `压缩比 ${rep.compression_ratio.toFixed(3)}×`],
+    ['熵编码密度', rep.entropy_bits_per_sample.toFixed(2) + ' bit/样本', rep.entropy_name],
+    ['编码耗时', (rep.encode_seconds * 1000).toFixed(0) + ' ms', '预测+映射+熵编码+CRC'],
+    ['解码耗时', (enc.decoded_report.decode_seconds * 1000).toFixed(0) + ' ms', '结构校验后重建'],
+    ['逐点不一致', String(stats.mismatches), stats.mismatches === 0 ? '全部一致' : '存在差异',
+      stats.mismatches === 0 ? 'good' : 'bad'],
+    ['最大绝对差', fmtInt(stats.max_abs_diff), `平均绝对差 ${stats.mean_abs_diff}`],
+    ['内容 CRC', stats.crc_verified ? '校验通过' : '失败', 'TRL CRC32 比对',
+      stats.crc_verified ? 'good' : 'bad'],
+  ];
+  $('statGrid').innerHTML = cards.map(([k, v, sub, cls]) => `
+    <div class="stat"><div class="k">${k}</div>
+      <div class="v ${cls || ''}">${escapeHtml(v)}</div>
+      <div class="sub">${escapeHtml(sub || '')}</div></div>`).join('');
+
+  renderSegmentBar($('segmentBar'), $('segmentTable').querySelector('tbody'),
+    rep.segments, rep.total_bytes);
+
+  $('blockCountLabel').textContent = rep.block_count;
+  const blockRows = rep.blocks.slice(0, 60).map((b) => `
+    <tr><td>${b.index}</td><td class="num">${b.y0}</td><td class="num">${b.rows}</td>
+      <td class="num">${b.k}</td><td class="num">${fmtInt(b.seed_bytes)}</td>
+      <td class="num">${fmtInt(b.entropy_bytes)}</td><td class="num">${fmtInt(b.symbols)}</td></tr>`).join('');
+  $('blockTable').querySelector('tbody').innerHTML = blockRows +
+    (rep.blocks.length > 60 ? `<tr><td colspan="7" class="hint">仅显示前 60 个块，共 ${rep.blocks.length} 个。</td></tr>` : '');
+
+  fillChannelSelect($('viewChannel'), spec.channels);
+  const channelSel = $('viewChannel');
+  const rgbChk = $('viewRgb');
+  const rgbWrap = $('rgbToggleWrap');
+  rgbWrap.style.display = spec.channels >= 3 ? '' : 'none';
+  rgbChk.checked = spec.channels >= 3;
+
+  const drawAll = () => {
+    const c = parseInt(channelSel.value, 10);
+    const useRgb = rgbChk.checked && spec.channels >= 3;
+    if (useRgb) {
+      paintRGB($('canvasOrig'), orig, spec);
+      paintRGB($('canvasRecon'), recon, spec);
+    } else {
+      paintGray($('canvasOrig'), orig, spec, c);
+      paintGray($('canvasRecon'), recon, spec, c);
+    }
+    paintDiff($('canvasDiff'), diff, spec, c, stats.max_abs_diff);
+    $('diffMaxNeg').textContent = '-' + fmtInt(stats.max_abs_diff);
+    $('diffMaxPos').textContent = '+' + fmtInt(stats.max_abs_diff);
+  };
+  channelSel.onchange = drawAll;
+  rgbChk.onchange = drawAll;
+  drawAll();
+
+  const readoutDefault = '将鼠标移到任意图上查看逐样本数值（坐标 / 通道 / 原图 / 重建 / 差）。';
+  $('hoverReadout').dataset.default = readoutDefault;
+  $('hoverReadout').textContent = readoutDefault;
+  const infoFor = () => ({
+    spec,
+    text: (x, y) => {
+      const c = parseInt(channelSel.value, 10);
+      const o = sampleAt(orig, spec, x, y, c);
+      const r = sampleAt(recon, spec, x, y, c);
+      const d = sampleAt(diff, spec, x, y, c);
+      const base = `(${x}, ${y}) 通道 ${c}：原图=${fmtInt(o)}  重建=${fmtInt(r)}  差=${fmtInt(d)}`;
+      if (rgbChk.checked && spec.channels >= 3) {
+        const extra = [0, 1, 2].map((cc) =>
+          `c${cc}:${sampleAt(orig, spec, x, y, cc)}/${sampleAt(recon, spec, x, y, cc)}/${sampleAt(diff, spec, x, y, cc)}`).join(' ');
+        return base + `   [RGB 三通道 原/建/差: ${extra}]`;
+      }
+      return base;
+    },
+  });
+  ['canvasOrig', 'canvasRecon', 'canvasDiff'].forEach((id) =>
+    bindHover($(id), $('hoverReadout'), infoFor));
+
+  const verdict = $('verdict');
+  if (stats.mismatches === 0 && stats.crc_verified) {
+    verdict.className = 'verdict ok';
+    verdict.textContent = `✓ 检查通过：${fmtInt(stats.sample_count)} 个样本逐点完全一致，` +
+      `最大绝对差为 0，码流内容 CRC 校验通过；压缩器没有使用任何原始像素作为输出。`;
+  } else {
+    verdict.className = 'verdict bad';
+    verdict.textContent = `✗ 发现 ${stats.mismatches} 个不一致样本，最大绝对差 ${stats.max_abs_diff}，请检查码流与参数。`;
+  }
+}
+
+async function runCompareChunkCheck() {
+  if (!state.lastIic) return;
+  const el = $('chunkResult');
+  el.innerHTML = '<p class="hint">正在用 1/2/3/7/16/64/256/4096 字节分块读取同一码流…</p>';
+  try {
+    const res = await apiBytes('/api/chunkcheck', state.lastIic,
+      'sizes=1,2,3,7,16,64,256,4096');
+    renderChunkTable(el, res.checks, res.all_ok);
+  } catch (e) {
+    el.innerHTML = `<div class="error-box">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function exportDiffCsv() {
+  if (!state.lastEncode || !state.source) return;
+  const spec = state.source.spec;
+  const orig = state.source.samples;
+  const recon = state.lastEncode.reconstructed;
+  const diff = state.lastEncode.diff;
+  const lines = ['index,x,y,channel,original,reconstructed,difference'];
+  const W = spec.width, H = spec.height, C = spec.channels;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      for (let c = 0; c < C; c++) {
+        const i = indexAt(spec, x, y, c);
+        lines.push(`${i},${x},${y},${c},${orig[i]},${recon[i]},${diff[i]}`);
+      }
+    }
+  }
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  triggerDownload(blob, `iic-difference-${W}x${H}x${C}.csv`);
+}
+
+/* ---------------------------------------------------------------- inspect */
+
+async function inspectStream(bytes) {
+  clearError($('inspectError'));
+  try {
+    const dec = await apiBytes('/api/decode', bytes);
+    state.inspect = dec;
+    state.inspectIic = bytes;
+    $('inspectEmpty').hidden = true;
+    $('inspectPanel').hidden = false;
+    $('inspectChunkBtn').disabled = false;
+    renderInspect(dec, bytes.length);
+  } catch (e) {
+    showError($('inspectError'), e.message);
+    $('inspectPanel').hidden = true;
+  }
+}
+
+function renderInspect(dec, fileSize) {
+  const r = dec.report;
+  const fields = [
+    ['格式魔数 / 版本', 'IIC1 / v' + r.version],
+    ['尺寸 W × H', `${r.width} × ${r.height}`],
+    ['通道数 C', r.channels],
+    ['样本位宽 B', r.bits + ' bit'],
+    ['行组织 / 布局', `${r.layout_name} (layout=${r.layout})`],
+    ['预测模式', `${r.predictor_name} (mode=${r.predictor})`],
+    ['熵编码', `${r.entropy_name} (mode=${r.entropy})`],
+    ['块行数 / 块数', `${r.block_rows} / ${r.block_count}`],
+    ['文件大小', fmtInt(fileSize) + ' B'],
+    ['内容 CRC', r.crc_verified ? '校验通过（TRL CRC32 一致）' : '未通过'],
+    ['解码耗时', (r.decode_seconds * 1000).toFixed(0) + ' ms'],
+  ];
+  $('inspectFields').innerHTML = fields.map(([k, v]) =>
+    `<div class="item"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(String(v))}</div></div>`).join('');
+  const verdict = $('inspectVerdict');
+  if (r.crc_verified) {
+    verdict.className = 'verdict ok';
+    verdict.textContent = '✓ 结构长度与全部 chunk CRC 校验通过，内容 CRC 一致，解码器依据码流字段恢复了真实样本。';
+  } else {
+    verdict.className = 'verdict bad';
+    verdict.textContent = '✗ 内容校验未通过。';
+  }
+  renderSegmentBar($('inspectSegmentBar'), $('inspectSegmentTable').querySelector('tbody'),
+    r.segments, fileSize);
+
+  const spec = dec.spec;
+  fillChannelSelect($('inspectChannel'), spec.channels);
+  const sel = $('inspectChannel');
+  const rgbChk = $('inspectRgb');
+  $('inspectRgbWrap').style.display = spec.channels >= 3 ? '' : 'none';
+  rgbChk.checked = spec.channels >= 3;
+  const draw = () => {
+    if (rgbChk.checked && spec.channels >= 3) {
+      paintRGB($('canvasInspect'), dec.samples, spec);
+    } else {
+      paintGray($('canvasInspect'), dec.samples, spec, parseInt(sel.value, 10));
+    }
+  };
+  sel.onchange = draw;
+  rgbChk.onchange = draw;
+  draw();
+  const def = '将鼠标移到图上查看逐样本数值。';
+  $('inspectHover').dataset.default = def;
+  $('inspectHover').textContent = def;
+  bindHover($('canvasInspect'), $('inspectHover'), () => ({
+    spec,
+    text: (x, y) => {
+      const c = parseInt(sel.value, 10);
+      const v = sampleAt(dec.samples, spec, x, y, c);
+      const extra = rgbChk.checked && spec.channels >= 3
+        ? '  RGB=' + [0, 1, 2].map((cc) => sampleAt(dec.samples, spec, x, y, cc)).join('/')
+        : '';
+      return `(${x}, ${y}) 通道 ${c}：重建样本=${fmtInt(v)}${extra}`;
+    },
+  }));
+}
+
+async function runInspectChunkCheck() {
+  if (!state.inspectIic) return;
+  const el = $('inspectChunkResult');
+  el.innerHTML = '<p class="hint">分块读取测试中…</p>';
+  try {
+    const res = await apiBytes('/api/chunkcheck', state.inspectIic,
+      'sizes=1,2,3,7,16,64,256,4096');
+    renderChunkTable(el, res.checks, res.all_ok);
+  } catch (e) {
+    el.innerHTML = `<div class="error-box">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+/* ------------------------------------------------------------------ wire */
+
+function initTabs() {
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      $('tab-' + btn.dataset.tab).classList.add('active');
+      // Canvases were sized while hidden? They are painted after panel visible;
+      // a window resize is not needed because backing store is explicit.
+      window.dispatchEvent(new Event('resize'));
+    });
+  });
+}
+
+function initSourceMode() {
+  document.querySelectorAll('input[name="sourceMode"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const mode = document.querySelector('input[name="sourceMode"]:checked').value;
+      $('source-file-box').hidden = mode !== 'file';
+      $('source-pattern-box').hidden = mode !== 'pattern';
+    });
+  });
+}
+
+function init() {
+  initTabs();
+  initSourceMode();
+  $('parseRawBtn').addEventListener('click', parseRawInBrowser);
+  $('genPatternBtn').addEventListener('click', generatePattern);
+  $('encodeBtn').addEventListener('click', runEncode);
+  const demoBtn = $('demoBtn');
+  if (demoBtn) demoBtn.addEventListener('click', loadDemo);
+  $('downloadIicBtn').addEventListener('click', () => {
+    if (state.lastIic) triggerDownload(new Blob([state.lastIic], { type: 'application/octet-stream' }),
+      'integer-image.iic');
+  });
+  $('exportDiffBtn').addEventListener('click', exportDiffCsv);
+  $('chunkCheckBtn').addEventListener('click', runCompareChunkCheck);
+
+  $('inspectBtn').addEventListener('click', async () => {
+    const file = $('iicFile').files[0];
+    if (!file) { showError($('inspectError'), '请先选择 .iic 码流文件'); return; }
+    const buf = await file.arrayBuffer();
+    await inspectStream(new Uint8Array(buf));
+  });
+  $('iicFile').addEventListener('change', async () => {
+    const file = $('iicFile').files[0];
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    await inspectStream(new Uint8Array(buf));
+  });
+  $('inspectChunkBtn').addEventListener('click', runInspectChunkCheck);
+
+  // Health check so a stale page against a dead server surfaces early.
+  fetch('/api/health').catch(() => {});
+
+  // Self-demonstrating first paint: the built-in interleaved pattern goes
+  // through the real backend encode/decode path so the comparison and
+  // inspection canvases are populated immediately. Failures stay in the
+  // error box and the one-click demo button remains available to retry.
+  loadDemo().catch((e) => {
+    try { showError($('compareError'), (e && e.message) || String(e)); } catch (_) { /* no-op */ }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IIC1 · 高位深整数图像无损压缩对照窗口</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">IIC1</span>
+    <div>
+      <h1>高位深整数图像 · 无损压缩对照窗口</h1>
+      <p class="subtitle">邻域预测 → 残差映射 → 自实现 Golomb-Rice 熵编码 · 纯 Python 标准库编解码 · 逐样本核对</p>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="compare">压缩对照</button>
+    <button class="tab-btn" data-tab="inspect">码流检查页</button>
+    <a class="tab-link" href="/api/health" target="_blank" title="服务健康检查">API</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============================ Tab 1: compare ============================ -->
+<section id="tab-compare" class="tab-panel active">
+  <div class="layout">
+    <aside class="controls">
+      <div class="card">
+        <h2>1 · 载入整数图</h2>
+        <div class="seg-source">
+          <label><input type="radio" name="sourceMode" value="file" checked> 本地原始整数文件</label>
+          <label><input type="radio" name="sourceMode" value="pattern"> 内置验证图案</label>
+        </div>
+
+        <div id="source-file-box">
+          <label class="field">原始文件 (.raw / .bin)
+            <input type="file" id="rawFile" accept=".raw,.bin,.iimg,application/octet-stream">
+          </label>
+          <div class="grid-4">
+            <label class="field">宽 W<input type="number" id="rawW" value="64" min="1" max="20000"></label>
+            <label class="field">高 H<input type="number" id="rawH" value="64" min="1" max="20000"></label>
+            <label class="field">通道 C<input type="number" id="rawC" value="3" min="1" max="64"></label>
+            <label class="field">位宽 B<input type="number" id="rawB" value="16" min="1" max="32"></label>
+          </div>
+          <div class="grid-2">
+            <label class="field">行组织 / 布局
+              <select id="rawLayout">
+                <option value="0">像素交错 (RGBx, pixel)</option>
+                <option value="1">通道平面 (planar)</option>
+              </select>
+            </label>
+            <label class="field">样本打包
+              <select id="rawPacking">
+                <option value="le">每样本 ⌈B/8⌉ 字节小端</option>
+                <option value="bits">B 位紧凑 MSB 打包</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn secondary" id="parseRawBtn">解析原始文件</button>
+          <p class="hint">位宽在图形界面中支持 1–32（JS 整数精确）；命令行与测试支持至 64 位。</p>
+        </div>
+
+        <div id="source-pattern-box" hidden>
+          <label class="field">图案
+            <select id="patName">
+              <option value="ramp">线性斜坡（全量程）</option>
+              <option value="extrema">孤立极值（含 0 / 最大值相邻）</option>
+              <option value="adjacent">最小-最大棋盘相邻</option>
+              <option value="interleaved">交错通道（每通道不同函数）</option>
+              <option value="random">确定性随机（种子）</option>
+            </select>
+          </label>
+          <div class="grid-4">
+            <label class="field">宽<input type="number" id="patW" value="64" min="1" max="4096"></label>
+            <label class="field">高<input type="number" id="patH" value="48" min="1" max="4096"></label>
+            <label class="field">通道<input type="number" id="patC" value="3" min="1" max="8"></label>
+            <label class="field">位宽<input type="number" id="patB" value="16" min="1" max="32"></label>
+          </div>
+          <label class="field">随机种子<input type="number" id="patSeed" value="20261202"></label>
+          <button class="btn secondary" id="genPatternBtn">生成图案（后端实际运算）</button>
+        </div>
+
+        <div id="sourceInfo" class="source-info" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>2 · 预测与编码选项</h2>
+        <label class="field">邻域预测模式（写入码流）
+          <select id="optPredictor">
+            <option value="3" selected>Paeth 邻域预测（推荐）</option>
+            <option value="1">左邻预测 left</option>
+            <option value="2">上邻预测 top</option>
+            <option value="4">邻域均值 avg</option>
+            <option value="0">无预测 none</option>
+          </select>
+        </label>
+        <label class="field">熵编码路径
+          <select id="optEntropy">
+            <option value="gr" selected>自适应块参数 Golomb-Rice（自实现）</option>
+            <option value="raw">固定 (B+1) 位残差（对照基线）</option>
+          </select>
+        </label>
+        <label class="field">独立块行数（块首存 C 个种子样本，预测在块内重启）
+          <select id="optBlockRows">
+            <option value="1">1 行/块（每行独立）</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="8" selected>8（默认）</option>
+            <option value="16">16</option>
+            <option value="32">32</option>
+            <option value="64">64</option>
+          </select>
+        </label>
+        <button class="btn primary big" id="encodeBtn" disabled>编码并逐样本对照</button>
+        <div id="compareError" class="error-box" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>3 · 导出与复核</h2>
+        <div class="btn-row">
+          <button class="btn" id="downloadIicBtn" disabled>下载 .iic 码流</button>
+          <button class="btn" id="exportDiffBtn" disabled>导出逐样本差 CSV</button>
+        </div>
+        <button class="btn secondary" id="chunkCheckBtn" disabled>用多种输入分块读取同一码流</button>
+        <div id="chunkResult" class="chunk-result"></div>
+      </div>
+    </aside>
+
+    <section class="results">
+      <div id="emptyState" class="card empty-state">
+        <p>载入整数图或生成测试图案，选择预测模式后点击 <strong>编码并逐样本对照</strong>。</p>
+        <p class="hint">所有重建与差值均由后端 IIC1 编解码器实际计算；码流自带尺寸、行组织、预测模式与内容 CRC。</p>
+        <button class="btn primary" id="demoBtn" style="max-width:320px;margin:14px auto 0">
+          一键加载内置示例（交错通道 64×48×3 · 16bit）并生成检查页
+        </button>
+      </div>
+
+      <div id="resultPanel" hidden>
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="card">
+          <h2>码流各段开销</h2>
+          <div id="segmentBar" class="segment-bar"></div>
+          <div class="table-wrap">
+            <table class="data-table" id="segmentTable">
+              <thead><tr><th>段</th><th class="num">字节</th><th class="num">占比</th><th>说明</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <details class="block-details">
+            <summary>块明细（<span id="blockCountLabel">0</span> 个独立块）</summary>
+            <div class="table-wrap">
+              <table class="data-table compact" id="blockTable">
+                <thead><tr><th>#</th><th class="num">y0</th><th class="num">行数</th><th class="num">k</th>
+                  <th class="num">种子B</th><th class="num">熵B</th><th class="num">符号数</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="view-head">
+            <h2>检查页：原图 · 重建图 · 逐样本差值</h2>
+            <div class="view-controls">
+              <label class="field inline">差值/灰度通道
+                <select id="viewChannel"></select>
+              </label>
+              <label class="field inline" id="rgbToggleWrap">
+                <input type="checkbox" id="viewRgb"> 原图/重建 RGB 合成（前 3 通道）
+              </label>
+            </div>
+          </div>
+          <div class="canvas-grid">
+            <figure class="canvas-card">
+              <figcaption>原图 original</figcaption>
+              <div class="canvas-scroll"><canvas id="canvasOrig"></canvas></div>
+            </figure>
+            <figure class="canvas-card">
+              <figcaption>重建图 reconstructed（解码器实际输出）</figcaption>
+              <div class="canvas-scroll"><canvas id="canvasRecon"></canvas></div>
+            </figure>
+            <figure class="canvas-card diff-card">
+              <figcaption>差值图 difference = 原图 − 重建（实际运算）</figcaption>
+              <div class="canvas-scroll"><canvas id="canvasDiff"></canvas></div>
+              <div class="diff-legend"><span>−<span id="diffMaxNeg">0</span></span><div class="legend-bar"></div><span>0</span><div class="legend-bar pos"></div><span>+<span id="diffMaxPos">0</span></span></div>
+            </figure>
+          </div>
+          <div id="hoverReadout" class="hover-readout">将鼠标移到任意图上查看逐样本数值（坐标 / 通道 / 原图 / 重建 / 差）。</div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ============================ Tab 2: inspect ============================ -->
+<section id="tab-inspect" class="tab-panel">
+  <div class="inspect-layout">
+    <aside class="controls">
+      <div class="card">
+        <h2>打开 IIC1 码流</h2>
+        <label class="field">.iic 压缩流
+          <input type="file" id="iicFile" accept=".iic,application/octet-stream">
+        </label>
+        <button class="btn primary" id="inspectBtn">解码并检查</button>
+        <div id="inspectError" class="error-box" hidden></div>
+        <p class="hint">解码器先完整校验分块长度与 CRC，再访问熵数据；截断或长度错误会在解码前被拒绝。</p>
+        <button class="btn secondary" id="inspectChunkBtn" disabled>分块读取一致性测试</button>
+        <div id="inspectChunkResult" class="chunk-result"></div>
+      </div>
+    </aside>
+    <section class="results">
+      <div id="inspectEmpty" class="card empty-state">
+        <p>选择一个 <code>.iic</code> 码流文件，查看尺寸、行组织、预测模式、各段开销与重建图像。</p>
+      </div>
+      <div id="inspectPanel" hidden>
+        <div class="card">
+          <h2>码流字段（自描述）</h2>
+          <div class="field-grid" id="inspectFields"></div>
+          <div id="inspectVerdict" class="verdict"></div>
+        </div>
+        <div class="card">
+          <h2>各段开销</h2>
+          <div id="inspectSegmentBar" class="segment-bar"></div>
+          <div class="table-wrap">
+            <table class="data-table" id="inspectSegmentTable">
+              <thead><tr><th>段</th><th class="num">字节</th><th class="num">占比</th><th>说明</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="view-head">
+            <h2>重建图</h2>
+            <div class="view-controls">
+              <label class="field inline">通道
+                <select id="inspectChannel"></select>
+              </label>
+              <label class="field inline" id="inspectRgbWrap">
+                <input type="checkbox" id="inspectRgb"> RGB 合成（前 3 通道）
+              </label>
+            </div>
+          </div>
+          <div class="canvas-grid single">
+            <figure class="canvas-card">
+              <figcaption>解码器恢复的真实样本（非附带原图）</figcaption>
+              <div class="canvas-scroll"><canvas id="canvasInspect"></canvas></div>
+            </figure>
+          </div>
+          <div id="inspectHover" class="hover-readout">将鼠标移到图上查看逐样本数值。</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <span>IIC1 Integer Image Codec · 纯标准库 Python 实现</span>
+  <span>命令行：<code>python -m intimg.cli encode/decode/info/selftest/gui</code></span>
+  <span>格式说明：<code>docs/FORMAT.md</code> · 使用文档：<code>README.md</code></span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
